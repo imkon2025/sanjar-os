@@ -213,6 +213,10 @@ final class AppUITests: XCTestCase {
         tap(button("Резервные копии"))
         see("Забытый пароль восстановить нельзя")
         back()
+        tap(button("О TARTIB"))
+        see("Санҷарбек Баротов")
+        shot("about")
+        back()
         tap(button("Лицензии"))
         see("ZETETIC")
 
