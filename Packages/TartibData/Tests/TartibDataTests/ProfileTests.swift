@@ -15,11 +15,12 @@ final class ProfileTests: XCTestCase {
     override func tearDownWithError() throws { try FileManager.default.removeItem(at: directory) }
 
     func testUpgradingFromTheFirstSchemaKeepsData() throws {
-        var idea = Idea()
-        idea.title = "Old"
         let old = try EncryptedDatabase.open(at: url, key: key)
         try Schema.migrator.migrate(old, upTo: "v1")
-        try old.write { try idea.insert($0) }
+        // Raw SQL: the current model already has columns the first schema does not.
+        try old.write { db in
+            try db.execute(sql: "INSERT INTO idea (id, createdAt, updatedAt, title, details, tags, link, category, priority, status) VALUES ('i', '2026-01-01 00:00:00.000', '2026-01-01 00:00:00.000', 'Old', '', '', '', 'other', 'medium', 'new')")
+        }
         try old.close()
 
         let store = try Store(url: url, key: key)
