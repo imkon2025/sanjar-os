@@ -5,6 +5,10 @@ struct TodayView: View {
     @EnvironmentObject private var model: AppModel
     @State private var task: TaskItem?
     @State private var event: Event?
+    @State private var news = ""
+    @AppStorage("closedNews") private var closedNews = ""
+    @AppStorage("language") private var language = "tg"
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         let now = Date()
@@ -17,6 +21,13 @@ struct TodayView: View {
         let active = model.data.projects.filter { $0.status == .active }.count
 
         ScreenList(title: L.t("Сегодня", "Имрӯз")) {
+            if !news.isEmpty && news != closedNews {
+                Section(L.t("Новости", "Навигарӣ")) {
+                    Text(news)
+                    Button(L.t("Закрыть", "Пӯшидан")) { closedNews = news }
+                }
+            }
+
             Section {
                 VStack(alignment: .leading, spacing: Theme.Space.m) {
                     Text(([name, now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(L.locale))].filter { !$0.isEmpty }).joined(separator: ", "))
@@ -68,6 +79,10 @@ struct TodayView: View {
                 link(L.t("Поиск", "Ҷустуҷӯ"), "magnifyingglass") { SearchView() }
                 link(L.t("Настройки", "Танзимот"), "gearshape") { SettingsView() }
             }
+        }
+        // Again on every return to the app and on a language change.
+        .task(id: "\(language) \(scenePhase == .active)") {
+            if scenePhase == .active { news = await News.fetch(language: language) }
         }
         .sheet(item: $task) { TaskEditor(task: $0) }
         .sheet(item: $event) { EventEditor(event: $0) }

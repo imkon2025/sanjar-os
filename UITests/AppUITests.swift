@@ -91,6 +91,16 @@ final class AppUITests: XCTestCase {
         shot("profile")
     }
 
+    func testNewsCanBeClosed() {
+        app.terminate()
+        app.launchEnvironment["news"] = "Санҷиши паём"
+        app.launch()
+        see("Санҷиши паём")
+        shot("news")
+        tap(button("Закрыть"))
+        XCTAssertFalse(app.staticTexts["Санҷиши паём"].waitForExistence(timeout: 2))
+    }
+
     func testTaskLifecycleAndPersistence() {
         tap(button("addTask"))
         type("Позвонить клиенту", into: app.textFields["title"])
