@@ -6,6 +6,8 @@ struct SendDataView: View {
     @EnvironmentObject private var model: AppModel
     @StateObject private var transfer = Transfer()
     @State private var code = ""
+    /// Separate from `transfer.request`, which stays set while Face ID is on screen.
+    @State private var asking = false
     @State private var approvedCode: String?
     @State private var status = ""
 
@@ -34,7 +36,7 @@ struct SendDataView: View {
         .onAppear { transfer.waitForNewPhone() }
         .onDisappear { transfer.stop() }
         .alert(L.t("Передать все данные на другой телефон?", "Розӣ ҳастед, ки ҳамаи маълумот ба телефони дигар гузарад?"),
-               isPresented: Binding(get: { transfer.request != nil }, set: { _ in })) {
+               isPresented: $asking) {
             TextField(L.t("Код с нового телефона", "Рамз аз телефони нав"), text: $code).keyboardType(.numberPad)
             Button(L.t("Да", "Ҳа"), action: approve)
             Button(L.t("Нет", "Не"), role: .cancel) {
@@ -45,6 +47,7 @@ struct SendDataView: View {
             Text(L.t("\(transfer.request?.displayName ?? "") просит клиентов, финансы и всё остальное. Соглашайтесь, только если это ваш телефон. Введите 8 цифр с его экрана.",
                      "\(transfer.request?.displayName ?? "") муштариён, молия ва ҳамаи маълумотро мепурсад. Танҳо агар телефони худатон бошад, розӣ шавед. 8 рақами экрани онро нависед."))
         }
+        .onChange(of: transfer.request) { _, request in asking = request != nil }
         .onChange(of: transfer.connected) { _, peer in
             guard peer != nil, let approvedCode else { return }
             Task {
