@@ -1,7 +1,7 @@
 import Foundation
 import GRDB
 import XCTest
-@testable import SanjarData
+@testable import TartibData
 
 final class EncryptedDatabaseTests: XCTestCase {
     private var directory: URL!
@@ -21,7 +21,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         let pool = try EncryptedDatabase.open(at: url, key: key)
         try pool.write { db in
             try db.execute(sql: "CREATE TABLE sample(value TEXT)")
-            try db.execute(sql: "INSERT INTO sample VALUES ('Санҷар ҷӣқӯҳ')")
+            try db.execute(sql: "INSERT INTO sample VALUES ('Тартиб ҷӣқӯҳ')")
         }
         try pool.close()
     }
@@ -30,7 +30,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         try createSample()
         let pool = try EncryptedDatabase.open(at: url, key: key)
         let value = try pool.read { try String.fetchOne($0, sql: "SELECT value FROM sample") }
-        XCTAssertEqual(value, "Санҷар ҷӣқӯҳ")
+        XCTAssertEqual(value, "Тартиб ҷӣқӯҳ")
     }
 
     func testFileIsNotPlainSQLite() throws {

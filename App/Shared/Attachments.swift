@@ -1,6 +1,6 @@
 import PhotosUI
 import QuickLook
-import SanjarData
+import TartibData
 import SwiftUI
 import UniformTypeIdentifiers
 

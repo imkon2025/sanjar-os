@@ -66,7 +66,7 @@ final class AppUITests: XCTestCase {
     private func back() { tap(app.navigationBars.buttons.element(boundBy: 0)) }
 
     private func shot(_ name: String) {
-        let directory = URL(fileURLWithPath: "/tmp/sanjar-shots")
+        let directory = URL(fileURLWithPath: "/tmp/tartib-shots")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("\(name).png"))
     }
@@ -206,6 +206,10 @@ final class AppUITests: XCTestCase {
         }
         open("Настройки")
         shot("settings")
+        see("Ҳама чиз дар ҷояш")
+        app.swipeDown()
+        app.swipeDown()
+        app.swipeDown()
         tap(button("Резервные копии"))
         see("Забытый пароль восстановить нельзя")
         back()

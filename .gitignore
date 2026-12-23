@@ -5,6 +5,7 @@ build/
 DerivedData/
 .DS_Store
 *.sqlite*
+*.tartibbackup
 *.sanjarbackup
 *.p8
 *.p12

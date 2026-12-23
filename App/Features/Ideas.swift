@@ -1,4 +1,4 @@
-import SanjarData
+import TartibData
 import SwiftUI
 
 struct IdeaEditor: View {
@@ -63,7 +63,7 @@ private struct ConvertSection: View {
             task.details = idea.details
             model.save(task)
         case .content:
-            var content = SanjarData.Content()
+            var content = TartibData.Content()
             content.title = idea.title
             content.idea = idea.details
             model.save(content)

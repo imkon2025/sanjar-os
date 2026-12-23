@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct SanjarOSApp: App {
+struct TartibApp: App {
     @Environment(\.scenePhase) private var phase
     @StateObject private var model = AppModel()
     @StateObject private var lock = AppLock()

@@ -1,8 +1,8 @@
-import SanjarData
+import TartibData
 import SwiftUI
 
 enum SearchHit: Identifiable {
-    case task(TaskItem), project(Project), client(Client), idea(Idea), content(SanjarData.Content), money(Money), event(Event)
+    case task(TaskItem), project(Project), client(Client), idea(Idea), content(TartibData.Content), money(Money), event(Event)
 
     var id: String {
         switch self {

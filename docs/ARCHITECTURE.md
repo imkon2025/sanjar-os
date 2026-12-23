@@ -7,16 +7,17 @@
 ## Структура
 
     App/
-      SanjarOSApp.swift   запуск, блокировка
+      TartibApp.swift   запуск, блокировка
       Core/               AppModel, ключ, Face ID, уведомления, AI, голос, тексты
       Features/           экраны модулей
       Shared/             формы и вложения
       Shell/              вкладки, экран блокировки
       DesignSystem/       цвета, отступы, компоненты
-    Packages/SanjarData/  модели, схема, Store, расчёты, CSV, резервные копии, тесты
+    Packages/TartibData/  модели, схема, Store, расчёты, CSV, резервные копии, тесты
     UITests/              проверка приложения в симуляторе
 
 ## Данные
+Приложение переименовано из SANJAR OS в TARTIB. Чтобы не потерять данные, прежними оставлены Bundle ID `tj.sanjar.os`, запись Keychain, папка `SanjarOS`, файл `SANJAR_OS.sqlite` и формат копии. Старые копии `.sanjarbackup` восстанавливаются.
 - `Application Support/SanjarOS/SANJAR_OS.sqlite`, папка исключена из iCloud Backup.
 - Ключ 32 байта в Keychain `WhenUnlockedThisDeviceOnly`.
 - Вложения: AES-GCM с ключом, выведенным из ключа базы (HKDF).
@@ -25,7 +26,7 @@
 - При запуске `quick_check`; раз в день зашифрованный снимок, хранятся 3.
 - Миграции только вперёд: выпущенную не менять, добавлять новую.
 
-## Копия `.sanjarbackup`
+## Копия `.tartibbackup`
 `SJBK1`, соль, число итераций, затем AES-GCM(JSON со всеми записями и файлами). Ключ — PBKDF2-SHA256, 600 000 итераций. Проверяется до изменения данных; замена — одной транзакцией.
 
 ## SQLCipher

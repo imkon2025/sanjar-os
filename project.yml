@@ -1,26 +1,28 @@
-name: SanjarOS
+name: TartibOS
 options:
   developmentLanguage: ru
   deploymentTarget:
     iOS: "17.0"
 packages:
-  SanjarData:
-    path: Packages/SanjarData
+  TartibData:
+    path: Packages/TartibData
 targets:
-  SanjarOS:
+  TartibOS:
     type: application
     platform: iOS
     sources: [App]
     dependencies:
-      - package: SanjarData
+      - package: TartibData
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: SANJAR OS
+        CFBundleDisplayName: TARTIB
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [ru, tg]
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIImageName: LaunchMark
+          UIColorName: LaunchBackground
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSFaceIDUsageDescription: "Барои ҳифзи маълумоти шумо. Для защиты ваших данных."
@@ -33,21 +35,21 @@ targets:
         CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-  SanjarOSUITests:
+  TartibOSUITests:
     type: bundle.ui-testing
     platform: iOS
     sources: [UITests]
     dependencies:
-      - target: SanjarOS
+      - target: TartibOS
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: tj.sanjar.os.uitests
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  SanjarOS:
+  TartibOS:
     build:
       targets:
-        SanjarOS: all
+        TartibOS: all
     test:
-      targets: [SanjarOSUITests]
+      targets: [TartibOSUITests]

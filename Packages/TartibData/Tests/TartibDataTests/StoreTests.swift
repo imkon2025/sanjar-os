@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import SanjarData
+@testable import TartibData
 
 final class StoreTests: XCTestCase {
     private var directory: URL!

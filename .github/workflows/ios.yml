@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Data layer tests
-        run: swift test --package-path Packages/SanjarData
+        run: swift test --package-path Packages/TartibData
       - name: Generate Xcode project
         run: |
           command -v xcodegen || brew install xcodegen
@@ -25,20 +25,20 @@ jobs:
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")][-1])')
           xcrun simctl bootstatus "$UDID" -b
-          xcodebuild test -project SanjarOS.xcodeproj -scheme SanjarOS -destination "id=$UDID" \
+          xcodebuild test -project TartibOS.xcodeproj -scheme TartibOS -destination "id=$UDID" \
             -derivedDataPath build/sim -resultBundlePath build/tests.xcresult
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: screenshots
-          path: /tmp/sanjar-shots
+          path: /tmp/tartib-shots
           if-no-files-found: ignore
       - name: Publish screenshots to the ci-screenshots branch
         if: always()
         env:
           TOKEN: ${{ github.token }}
         run: |
-          cd /tmp/sanjar-shots 2>/dev/null || exit 0
+          cd /tmp/tartib-shots 2>/dev/null || exit 0
           git init -q -b ci-screenshots
           git add ./*.png
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA::7}"
@@ -51,22 +51,22 @@ jobs:
           if-no-files-found: ignore
       - name: Build unsigned IPA
         run: |
-          xcodebuild -project SanjarOS.xcodeproj -scheme SanjarOS -configuration Release \
+          xcodebuild -project TartibOS.xcodeproj -scheme TartibOS -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO build
           mkdir Payload
-          cp -R build/device/Build/Products/Release-iphoneos/SanjarOS.app Payload/
-          zip -qry SanjarOS-unsigned.ipa Payload
+          cp -R build/device/Build/Products/Release-iphoneos/TartibOS.app Payload/
+          zip -qry TartibOS-unsigned.ipa Payload
       - name: Publish the unsigned IPA to the ci-ipa branch
         env:
           TOKEN: ${{ github.token }}
         run: |
-          mkdir ipa && cp SanjarOS-unsigned.ipa ipa/ && cd ipa
+          mkdir ipa && cp TartibOS-unsigned.ipa ipa/ && cd ipa
           git init -q -b ci-ipa
-          git add SanjarOS-unsigned.ipa
+          git add TartibOS-unsigned.ipa
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "IPA of ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" ci-ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: SanjarOS-unsigned
-          path: SanjarOS-unsigned.ipa
+          name: TartibOS-unsigned
+          path: TartibOS-unsigned.ipa
           if-no-files-found: error

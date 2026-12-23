@@ -1,8 +1,11 @@
 import Foundation
-import SanjarData
+import TartibData
 
 /// Every interface string is written as a pair, so a missing translation does not compile.
 enum L {
+    static let appName = "TARTIB"
+    static let slogan = "Ҳама чиз дар ҷояш"
+
     static var language: String { UserDefaults.standard.string(forKey: "language") ?? "tg" }
     static var locale: Locale { Locale(identifier: language == "ru" ? "ru_RU" : "tg_TJ") }
     static func t(_ ru: String, _ tg: String) -> String { language == "ru" ? ru : tg }

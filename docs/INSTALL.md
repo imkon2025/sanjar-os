@@ -5,7 +5,7 @@
 ## Где взять сборку
 
 GitHub → репозиторий → **Actions** → **iOS build** → последний зелёный запуск → **Artifacts**:
-`SanjarOS-unsigned` (внутри `SanjarOS-unsigned.ipa`) и `screenshots`.
+`TartibOS-unsigned` (внутри `TartibOS-unsigned.ipa`) и `screenshots`.
 
 IPA без подписи. iPhone не установит его напрямую: подпись требует Apple.
 

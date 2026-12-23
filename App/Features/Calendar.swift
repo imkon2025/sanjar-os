@@ -1,4 +1,4 @@
-import SanjarData
+import TartibData
 import SwiftUI
 
 struct EventEditor: View {
@@ -26,7 +26,7 @@ struct EventEditor: View {
 }
 
 private struct DayEntry: Identifiable {
-    enum Source { case event(Event), task(TaskItem), project(Project), content(SanjarData.Content) }
+    enum Source { case event(Event), task(TaskItem), project(Project), content(TartibData.Content) }
     let id: String
     let date: Date
     let title: String
@@ -42,7 +42,7 @@ struct CalendarView: View {
     @State private var event: Event?
     @State private var task: TaskItem?
     @State private var project: Project?
-    @State private var content: SanjarData.Content?
+    @State private var content: TartibData.Content?
 
     private var calendar: Calendar {
         var calendar = Calendar.current

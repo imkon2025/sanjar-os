@@ -1,5 +1,5 @@
 import Foundation
-import SanjarData
+import TartibData
 import SwiftUI
 
 /// Single source of truth for the screens. Every write goes to the database, then reloads.

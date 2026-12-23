@@ -1,4 +1,4 @@
-import SanjarData
+import TartibData
 import SwiftUI
 
 /// The add and edit sheet of every record type.

@@ -1,5 +1,5 @@
 import Charts
-import SanjarData
+import TartibData
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -139,7 +139,7 @@ struct FinanceView: View {
             }
         }
         .sheet(item: $editing) { MoneyEditor(money: $0) }
-        .fileExporter(isPresented: $exporting, document: CSVDocument(text: CSV.export(all)), contentType: .commaSeparatedText, defaultFilename: "sanjar-finance") { _ in }
+        .fileExporter(isPresented: $exporting, document: CSVDocument(text: CSV.export(all)), contentType: .commaSeparatedText, defaultFilename: "tartib-finance") { _ in }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.commaSeparatedText, .plainText]) { result in
             guard case .success(let url) = result else { return }
             let access = url.startAccessingSecurityScopedResource()

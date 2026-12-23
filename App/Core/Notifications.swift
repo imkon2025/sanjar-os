@@ -1,5 +1,5 @@
 import Foundation
-import SanjarData
+import TartibData
 import UserNotifications
 
 /// Local notifications only. The queue is rebuilt from the data after every change.

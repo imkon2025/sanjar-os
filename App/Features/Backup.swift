@@ -1,4 +1,4 @@
-import SanjarData
+import TartibData
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -96,7 +96,7 @@ struct BackupView: View {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd-HHmm"
-        return "SanjarOS-\(formatter.string(from: Date())).sanjarbackup"
+        return "TartibOS-\(formatter.string(from: Date())).tartibbackup"
     }
 
     private func export() {
@@ -130,7 +130,7 @@ struct BackupView: View {
             } catch BackupArchive.Failure.newerVersion {
                 status = L.t("Копия из более новой версии приложения.", "Нусха аз версияи навтари барнома аст.")
             } catch {
-                status = L.t("Это не копия SANJAR OS или она повреждена.", "Ин нусхаи SANJAR OS нест ё вайрон шудааст.")
+                status = L.t("Это не копия TARTIB или она повреждена.", "Ин нусхаи TARTIB нест ё вайрон шудааст.")
             }
         }
     }

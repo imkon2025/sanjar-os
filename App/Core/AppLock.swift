@@ -26,7 +26,7 @@ final class AppLock: ObservableObject {
 
     static func authenticate() async -> Bool {
         let context = LAContext()
-        let reason = L.t("Открыть SANJAR OS", "Кушодани SANJAR OS")
+        let reason = L.t("Открыть TARTIB", "Кушодани TARTIB")
         return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
     }
 

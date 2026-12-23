@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import SanjarData
+@testable import TartibData
 
 final class LogicTests: XCTestCase {
     func testAmounts() {

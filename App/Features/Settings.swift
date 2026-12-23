@@ -1,4 +1,4 @@
-import SanjarData
+import TartibData
 import SwiftUI
 
 struct SettingsView: View {
@@ -41,7 +41,7 @@ struct SettingsView: View {
             }
 
             Section(L.t("О приложении", "Дар бораи барнома")) {
-                InfoRow(title: "SANJAR OS", value: "1.0")
+                InfoRow(title: L.appName, subtitle: L.slogan, value: "1.0")
                 EmptyRow(text: L.t("Работает без интернета. Данные хранятся только на этом iPhone.", "Бе интернет кор мекунад. Маълумот танҳо дар ҳамин iPhone аст."))
                 NavigationLink(L.t("Лицензии", "Иҷозатномаҳо")) { LicensesView() }
             }

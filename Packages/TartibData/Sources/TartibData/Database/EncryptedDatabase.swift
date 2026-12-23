@@ -1,7 +1,7 @@
 import Foundation
 import GRDB
 
-/// Opens the encrypted SANJAR OS database. The app does not call this yet:
+/// Opens the encrypted TARTIB OS database. The app does not call this yet:
 /// key storage, schema and migrations belong to stage 2.
 public enum EncryptedDatabase {
     public static let fileName = "SANJAR_OS.sqlite"

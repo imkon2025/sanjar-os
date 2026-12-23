@@ -1,9 +1,9 @@
 import Charts
-import SanjarData
+import TartibData
 import SwiftUI
 
 struct ContentEditor: View {
-    let content: SanjarData.Content
+    let content: TartibData.Content
 
     var body: some View {
         Editor(content, title: L.t("Контент", "Контент"), isValid: { filled($0.title) }) { $item in
@@ -39,9 +39,9 @@ struct ContentStudioView: View {
     @EnvironmentObject private var model: AppModel
     @State private var mode = Mode.workflow
     @State private var query = ""
-    @State private var editing: SanjarData.Content?
+    @State private var editing: TartibData.Content?
 
-    private var items: [SanjarData.Content] {
+    private var items: [TartibData.Content] {
         model.data.contents.filter { Logic.matches(query, [$0.title, $0.idea, $0.script, $0.caption, $0.hashtags]) }
     }
 
@@ -75,11 +75,11 @@ struct ContentStudioView: View {
             }
         }
         .searchable(text: $query, prompt: L.t("Поиск", "Ҷустуҷӯ"))
-        .toolbar { AddButton { editing = SanjarData.Content() } }
+        .toolbar { AddButton { editing = TartibData.Content() } }
         .sheet(item: $editing) { ContentEditor(content: $0) }
     }
 
-    private func row(_ item: SanjarData.Content) -> some View {
+    private func row(_ item: TartibData.Content) -> some View {
         Button { editing = item } label: {
             InfoRow(title: item.title, subtitle: [item.type.label, item.publishDate.map { L.date($0) }, model.clientName(item.clientId)].compactMap { $0 }.joined(separator: ", "))
         }

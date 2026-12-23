@@ -1,4 +1,4 @@
-import SanjarData
+import TartibData
 import SwiftUI
 
 struct TodayView: View {

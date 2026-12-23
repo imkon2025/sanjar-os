@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-    name: "SanjarData",
+    name: "TartibData",
     platforms: [.iOS(.v17), .macOS(.v14)],
-    products: [.library(name: "SanjarData", targets: ["SanjarData"])],
+    products: [.library(name: "TartibData", targets: ["TartibData"])],
     dependencies: [
         // Managed GRDB fork from the SQLCipher organisation: upstream sources, SQLCipher enabled.
         // Versions are exact on purpose. Update both by hand and run the tests.
@@ -12,12 +12,12 @@ let package = Package(
         .package(url: "https://github.com/sqlcipher/SQLCipher.swift.git", exact: "4.22.0"),
     ],
     targets: [
-        .target(name: "SanjarData", dependencies: [
+        .target(name: "TartibData", dependencies: [
             .product(name: "GRDB", package: "GRDB.swift"),
             .product(name: "SQLCipher", package: "SQLCipher.swift"),
         ]),
-        .testTarget(name: "SanjarDataTests", dependencies: [
-            "SanjarData",
+        .testTarget(name: "TartibDataTests", dependencies: [
+            "TartibData",
             .product(name: "GRDB", package: "GRDB.swift"),
         ]),
     ],

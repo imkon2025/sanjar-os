@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One tick per task, filled when done. The signature mark of SANJAR OS.
+/// One tick per task, filled when done. The signature mark of TARTIB.
 struct DayRuler: View {
     let done: Int
     let total: Int

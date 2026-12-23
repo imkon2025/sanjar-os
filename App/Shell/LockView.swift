@@ -9,9 +9,14 @@ struct LockView: View {
             Image(systemName: "lock")
                 .font(.largeTitle)
                 .foregroundStyle(Theme.Palette.textSecondary)
-            Text("SANJAR OS")
-                .font(.title2.weight(.medium))
-                .foregroundStyle(Theme.Palette.textPrimary)
+            VStack(spacing: Theme.Space.s) {
+                Text(L.appName)
+                    .font(.title2.weight(.medium))
+                    .foregroundStyle(Theme.Palette.textPrimary)
+                Text(L.slogan)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.Palette.textSecondary)
+            }
             if lock.isLocked {
                 Button(L.t("Разблокировать", "Кушодан")) { Task { await lock.unlock() } }
                     .buttonStyle(PrimaryButtonStyle())
