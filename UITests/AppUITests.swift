@@ -54,13 +54,12 @@ final class AppUITests: XCTestCase {
 
     private func tab(_ name: String) { tap(app.tabBars.buttons[name]) }
 
+    /// Modules that are not on the tab bar are tiles of the fifth tab.
     private func open(_ section: String) {
-        tab("Главная")
+        tab("Я")
         // A tab keeps its pushed screen; tapping the selected tab again returns to its root.
-        tab("Главная")
-        let link = button(section)
-        reveal(link)
-        tap(link)
+        tab("Я")
+        tap(button(section == "Профиль" ? "profile" : "module-" + section))
     }
 
     private func back() { tap(app.navigationBars.buttons.element(boundBy: 0)) }
@@ -96,7 +95,7 @@ final class AppUITests: XCTestCase {
         tap(button("add"))
         type("Алишер", into: app.textFields["title"])
         save()
-        tap(button("Алишер"))
+        tap(app.staticTexts["Алишер"].firstMatch)
         tap(button("invoice"))
         type("Монтаж", into: app.textFields["lineTitle"])
         type("250", into: app.textFields["amount"])
@@ -178,7 +177,7 @@ final class AppUITests: XCTestCase {
     }
 
     func testFinance() {
-        open("Финансы")
+        tab("Финансы")
         tap(button("add"))
         type("250,50", into: app.textFields["amount"])
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Расход")).firstMatch)
@@ -229,19 +228,48 @@ final class AppUITests: XCTestCase {
         save()
         tap(button("captureMeeting"))
         tap(button("Отмена"))
+        shot("capture")
+        tap(button("closeCapture"))
 
-        tab("AI")
-        see("AI-помощник в разработке")
-        XCTAssertFalse(app.textFields["question"].exists)
+        open("Ассистент")
+        see("Чем помочь?")
         shot("assistant")
+        type("добавь задачу Купить штатив", into: app.textFields["question"])
+        tap(button("send"))
+        tap(button("confirmProposal"))
+        see("Задача создана.")
+        tab("Сегодня")
+        see("Купить штатив")
+    }
+
+    func testHabitIsMarkedAndKept() {
+        open("Привычки")
+        tap(button("add"))
+        type("Чтение", into: app.textFields["title"])
+        save()
+        tap(button("habit-Чтение"))
+        see("100%")
+        see("1 дн.")
+        shot("habits")
+
+        app.terminate()
+        app.launchArguments.append("-keep")
+        app.launch()
+        open("Привычки")
+        see("100%")
     }
 
     func testLanguageAndEveryScreen() {
-        for section in ["Клиенты", "Контент", "Идеи", "Финансы", "Поиск", "Настройки"] {
+        shot("home-empty")
+        for section in ["Клиенты", "Контент", "Календарь", "Идеи", "Привычки", "Ассистент", "Поиск", "Корзина", "Настройки"] {
             open(section)
-            XCTAssertTrue(app.navigationBars[section].waitForExistence(timeout: 5), section)
+            shot("module-" + section)
             back()
         }
+        tab("Проекты")
+        shot("projects-empty")
+        tab("Финансы")
+        shot("finance-empty")
         open("Настройки")
         shot("settings")
         see("Ҳама чиз дар ҷояш")
@@ -270,5 +298,34 @@ final class AppUITests: XCTestCase {
         shot("home-tg")
         tab("Лоиҳаҳо")
         see("Лоиҳа нест")
+    }
+
+    /// Screens with data, for looking at the design.
+    func testFilledScreens() {
+        tap(button("addTask"))
+        type("Сценарияи Cambridge", into: app.textFields["title"])
+        save()
+        tab("Проекты")
+        tap(button("add"))
+        type("Cambridge Academy", into: app.textFields["title"])
+        save()
+        shot("projects")
+        open("Клиенты")
+        tap(button("add"))
+        type("Navorsoz", into: app.textFields["title"])
+        save()
+        shot("clients")
+        tab("Финансы")
+        tap(button("add"))
+        type("2450", into: app.textFields["amount"])
+        save()
+        shot("finance-filled")
+        open("Контент")
+        tap(button("add"))
+        type("Business Ideas", into: app.textFields["title"])
+        save()
+        shot("content")
+        tab("Сегодня")
+        shot("home")
     }
 }

@@ -34,7 +34,7 @@ struct MoneyRow: View {
         InfoRow(title: money.note.isEmpty ? money.category.label : money.note,
                 subtitle: "\(money.kind.label), \(L.date(money.date))\(money.settled && money.kind.isDebt ? L.t(", закрыт", ", баста") : "")",
                 value: sign + L.money(money.amount, money.currency),
-                valueColor: money.kind.isIncoming ? Theme.Palette.success : Theme.Palette.textPrimary)
+                valueColor: money.kind.isIncoming ? Theme.Palette.successText : Theme.Palette.textPrimary)
     }
 }
 
@@ -52,79 +52,96 @@ struct CSVDocument: FileDocument {
 }
 
 struct FinanceView: View {
+    private enum Period: CaseIterable { case month, year, range }
+
     @EnvironmentObject private var model: AppModel
+    @State private var period = Period.month
     @State private var month = Date()
+    @State private var from = Calendar.current.date(byAdding: .month, value: -1, to: Date())!
+    @State private var to = Date()
     @State private var currency = Currency.TJS
     @State private var query = ""
     @State private var editing: Money?
     @State private var exporting = false
     @State private var importing = false
     @State private var pending: CSV.Import?
+    /// Somoni for one dollar, typed by the user. Nothing is fetched.
+    @AppStorage("usdRate") private var rate = ""
 
-    private var interval: DateInterval { Calendar.current.dateInterval(of: .month, for: month)! }
+    private var interval: DateInterval {
+        let calendar = Calendar.current
+        switch period {
+        case .month: return calendar.dateInterval(of: .month, for: month)!
+        case .year: return calendar.dateInterval(of: .year, for: month)!
+        case .range:
+            let start = calendar.startOfDay(for: min(from, to))
+            return DateInterval(start: start, end: calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: max(from, to)))!)
+        }
+    }
+
+    /// TJS and USD are always offered; other currencies only when there are records in them.
+    private var currencies: [Currency] {
+        Currency.allCases.filter { c in c == .TJS || c == .USD || model.data.money.contains { $0.currency == c } }
+    }
 
     var body: some View {
         let all = model.data.money
+        let interval = interval
         let totals = Logic.totals(all, in: interval)[currency] ?? Totals()
         let records = all
             .filter { $0.currency == currency && !$0.kind.isDebt && $0.date >= interval.start && $0.date < interval.end }
             .filter { Logic.matches(query, [$0.note, $0.category.label, $0.kind.label, model.clientName($0.clientId) ?? "", model.projectName($0.projectId) ?? ""]) }
             .sorted { $0.date > $1.date }
         let debts = all.filter { $0.currency == currency && $0.kind.isDebt && !$0.settled }.sorted { $0.date < $1.date }
+        let advances = records.filter { $0.kind == .advance }.reduce(0) { $0 + $1.amount }
 
-        ScreenList(title: L.t("Финансы", "Молия")) {
-            Section {
-                Picker(L.t("Валюта", "Асъор"), selection: $currency) {
-                    ForEach(Currency.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        TartibScreen(title: L.t("Финансы", "Молия")) {
+            Picker(L.t("Период", "Давра"), selection: $period) {
+                Text(L.t("Месяц", "Моҳ")).tag(Period.month)
+                Text(L.t("Год", "Сол")).tag(Period.year)
+                Text(L.t("Даты", "Санаҳо")).tag(Period.range)
+            }
+            .pickerStyle(.segmented)
+            Chips(options: currencies.map { ($0, $0.rawValue) }, selection: $currency)
+
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                periodControl
+                Text(L.t("Прибыль", "Фоида")).font(.subheadline).foregroundStyle(Theme.Palette.textSecondary)
+                Text(L.money(totals.profit, currency))
+                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
+                    .accessibilityIdentifier("profit")
+                HStack(spacing: Theme.Space.m) {
+                    figure(L.t("Доход", "Даромад"), totals.income, Theme.Palette.successText)
+                    figure(L.t("Расход", "Хароҷот"), totals.expense, Theme.Palette.dangerText)
                 }
-                .pickerStyle(.segmented)
-                HStack {
-                    Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 32) }
-                    Spacer()
-                    Text(month.formatted(.dateTime.month(.wide).year().locale(L.locale)))
-                    Spacer()
-                    Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 32) }
-                }
-                .buttonStyle(.borderless)
-                VStack(alignment: .leading, spacing: Theme.Space.xs) {
-                    Text(L.t("Прибыль за месяц", "Фоидаи моҳ")).foregroundStyle(Theme.Palette.textSecondary)
-                    Text(L.money(totals.profit, currency))
-                        .font(.largeTitle.weight(.medium))
-                        .monospacedDigit()
-                        .accessibilityIdentifier("profit")
-                }
-                InfoRow(title: L.t("Доход", "Даромад"), value: L.money(totals.income, currency))
-                InfoRow(title: L.t("Расход", "Хароҷот"), value: L.money(totals.expense, currency))
+                InfoRow(title: L.t("Предоплаты", "Пешпардохтҳо"), value: L.money(advances, currency))
                 InfoRow(title: L.t("Мне должны", "Ба ман қарздоранд"), value: L.money(totals.owedToMe, currency))
                 InfoRow(title: L.t("Я должен", "Ман қарздорам"), value: L.money(totals.iOwe, currency))
             }
+            .tartibCard()
 
+            conversion(all, interval: interval)
             chart
+            categories(records)
 
-            Section(L.t("Операции", "Амалиётҳо")) {
-                if records.isEmpty { EmptyRow(text: L.t("За этот месяц записей нет", "Дар ин моҳ сабт нест")) }
-                ForEach(records) { item in row(item) }
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                TartibHeader(title: L.t("Операции", "Амалиётҳо"))
+                TartibSearchBar(query: $query, prompt: L.t("Поиск операций", "Ҷустуҷӯи амалиётҳо"))
+                if records.isEmpty { EmptyRow(text: L.t("За этот период записей нет", "Дар ин давра сабт нест")) }
+                ForEach(records) { row($0) }
             }
+            .tartibCard()
 
             if !debts.isEmpty {
-                Section(L.t("Открытые долги", "Қарзҳои кушода")) {
-                    ForEach(debts) { item in
-                        row(item).swipeActions(edge: .leading) {
-                            Button(L.t("Закрыть", "Бастан")) {
-                                var copy = item
-                                copy.settled = true
-                                model.save(copy)
-                            }
-                            .tint(Theme.Palette.accentFill)
-                        }
-                    }
+                VStack(alignment: .leading, spacing: Theme.Space.m) {
+                    TartibHeader(title: L.t("Открытые долги", "Қарзҳои кушода"))
+                    ForEach(debts) { row($0) }
                 }
+                .tartibCard()
             }
-
-            categories(records)
             profitability
         }
-        .searchable(text: $query, prompt: L.t("Поиск операций", "Ҷустуҷӯи амалиётҳо"))
         .toolbar {
             Menu {
                 Button(L.t("Экспорт CSV (без шифрования)", "Содироти CSV (бе рамзгузорӣ)")) { exporting = true }
@@ -163,41 +180,113 @@ struct FinanceView: View {
         }
     }
 
-    private func shift(_ months: Int) {
-        month = Calendar.current.date(byAdding: .month, value: months, to: month)!
+    private func shift(_ step: Int) {
+        month = Calendar.current.date(byAdding: period == .year ? .year : .month, value: step, to: month)!
+    }
+
+    @ViewBuilder private var periodControl: some View {
+        if period == .range {
+            DatePicker(L.t("С", "Аз"), selection: $from, displayedComponents: .date)
+            DatePicker(L.t("По", "То"), selection: $to, displayedComponents: .date)
+        } else {
+            HStack {
+                Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 32) }
+                Spacer()
+                Text(month.formatted((period == .year ? Date.FormatStyle().year() : Date.FormatStyle().month(.wide).year()).locale(L.locale)))
+                    .font(.headline)
+                Spacer()
+                Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 32) }
+            }
+        }
+    }
+
+    private func figure(_ title: String, _ amount: Int, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Space.xs) {
+            Text(title).font(.footnote).foregroundStyle(Theme.Palette.textSecondary)
+            Text(L.money(amount, currency)).font(.headline).monospacedDigit().foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .padding(Theme.Space.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+    }
+
+    @ViewBuilder private func conversion(_ all: [Money], interval: DateInterval) -> some View {
+        let totals = Logic.totals(all, in: interval)
+        if totals[.USD] != nil {
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                TartibHeader(title: L.t("Всего в сомони", "Ҳамагӣ бо сомонӣ"))
+                HStack {
+                    Text("1 USD =")
+                    TextField("0", text: $rate).keyboardType(.decimalPad).multilineTextAlignment(.trailing).accessibilityIdentifier("usdRate")
+                    Text("TJS")
+                }
+                if let value = Amount.parse(rate), value > 0 {
+                    let usd = Double(totals[.USD]!.profit) * Double(value) / 100
+                    InfoRow(title: L.t("Прибыль TJS и USD вместе", "Фоидаи TJS ва USD якҷо"),
+                            value: L.money((totals[.TJS]?.profit ?? 0) + Int(usd.rounded()), .TJS))
+                } else {
+                    EmptyRow(text: L.t("Введите курс сами: приложение его не загружает.", "Қурбро худатон нависед: барнома онро аз интернет намегирад."))
+                }
+            }
+            .tartibCard()
+        }
     }
 
     private func row(_ item: Money) -> some View {
         Button { editing = item } label: { MoneyRow(money: item) }
-            .swipeActions { Button(L.t("Удалить", "Нест кардан"), role: .destructive) { model.trash(item) } }
+            .buttonStyle(PressStyle())
+            .contextMenu {
+                if item.kind.isDebt && !item.settled {
+                    Button(L.t("Закрыть долг", "Бастани қарз"), systemImage: "checkmark") {
+                        var copy = item
+                        copy.settled = true
+                        model.save(copy)
+                    }
+                }
+                Button(L.t("Удалить", "Нест кардан"), systemImage: "trash", role: .destructive) { model.trash(item) }
+            }
     }
 
-    /// Six months ending with the selected one.
+    /// Six months ending with the selected one, or the twelve months of the selected year.
     private var chart: some View {
         let calendar = Calendar.current
-        let points: [(month: Date, name: String, value: Double)] = (-5...0).flatMap { offset -> [(month: Date, name: String, value: Double)] in
-            let date = calendar.date(byAdding: .month, value: offset, to: interval.start)!
+        let first = period == .year ? calendar.dateInterval(of: .year, for: month)!.start
+            : calendar.date(byAdding: .month, value: -5, to: calendar.dateInterval(of: .month, for: period == .range ? to : month)!.start)!
+        let points: [(month: Date, name: String, value: Double)] = (0..<(period == .year ? 12 : 6)).flatMap { offset -> [(month: Date, name: String, value: Double)] in
+            let date = calendar.date(byAdding: .month, value: offset, to: first)!
             let totals = Logic.totals(model.data.money, in: calendar.dateInterval(of: .month, for: date)!)[currency] ?? Totals()
             return [(date, L.t("Доход", "Даромад"), Double(totals.income) / 100), (date, L.t("Расход", "Хароҷот"), Double(totals.expense) / 100)]
         }
-        return Section(L.t("6 месяцев", "6 моҳ")) {
+        return TartibChart(title: L.t("Доход и расход", "Даромад ва хароҷот")) {
             Chart(Array(points.enumerated()), id: \.offset) { _, point in
                 BarMark(x: .value("", point.month, unit: .month), y: .value("", point.value))
+                    .cornerRadius(4)
                     .foregroundStyle(by: .value("", point.name))
                     .position(by: .value("", point.name))
             }
-            .chartForegroundStyleScale([L.t("Доход", "Даромад"): Theme.Palette.accent, L.t("Расход", "Хароҷот"): Theme.Palette.textSecondary])
-            .frame(height: 200)
+            .chartForegroundStyleScale([L.t("Доход", "Даромад"): Theme.Palette.accent, L.t("Расход", "Хароҷот"): Theme.Palette.softBlue])
+            .frame(height: 184)
         }
     }
 
     @ViewBuilder private func categories(_ records: [Money]) -> some View {
         let spent = Dictionary(grouping: records.filter { $0.kind.isOutgoing }, by: \.category)
             .mapValues { $0.reduce(0) { $0 + $1.amount } }
+            .sorted { $0.value > $1.value }
         if !spent.isEmpty {
-            Section(L.t("Расходы по категориям", "Хароҷот аз рӯйи категория")) {
-                ForEach(spent.sorted { $0.value > $1.value }, id: \.key) { category, amount in
-                    InfoRow(title: category.label, value: L.money(amount, currency))
+            let shades = [0x315CEB, 0x5E86F5, 0x8AA8FA, 0xAFC5FF, 0xCBD9FF].map { Color(hex: UInt32($0)) }
+            TartibChart(title: L.t("Расходы по категориям", "Хароҷот аз рӯйи категория")) {
+                Chart(Array(spent.enumerated()), id: \.element.key) { index, item in
+                    SectorMark(angle: .value("", item.value), innerRadius: .ratio(0.64), angularInset: 2)
+                        .cornerRadius(4)
+                        .foregroundStyle(shades[min(index, shades.count - 1)])
+                }
+                .frame(height: 168)
+                ForEach(Array(spent.enumerated()), id: \.element.key) { index, item in
+                    HStack(spacing: Theme.Space.s) {
+                        Circle().fill(shades[min(index, shades.count - 1)]).frame(width: 8, height: 8)
+                        InfoRow(title: item.key.label, value: L.money(item.value, currency))
+                    }
                 }
             }
         }
@@ -210,11 +299,13 @@ struct FinanceView: View {
             return (project, totals.profit)
         }
         if !rows.isEmpty {
-            Section(L.t("Прибыльность проектов", "Фоиданокии лоиҳаҳо")) {
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                TartibHeader(title: L.t("Прибыльность проектов", "Фоиданокии лоиҳаҳо"))
                 ForEach(rows.sorted { $0.1 > $1.1 }, id: \.0.id) { project, profit in
                     InfoRow(title: project.name, value: L.money(profit, currency))
                 }
             }
+            .tartibCard()
         }
     }
 }

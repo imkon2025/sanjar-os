@@ -53,6 +53,8 @@ public struct Project: Item {
     public var currency = Currency.TJS
     public var status = ProjectStatus.active
     public var priority = Priority.medium
+    /// Optional so that backups made before these existed still decode.
+    public var color: String?, icon: String?
     public init() {}
 }
 
@@ -111,6 +113,7 @@ public struct Idea: Item {
     public var category = IdeaCategory.other
     public var priority = Priority.medium
     public var status = IdeaStatus.new
+    public var favorite: Bool?
     public init() {}
 }
 

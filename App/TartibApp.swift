@@ -62,7 +62,14 @@ struct TartibApp: App {
             LockView(lock: lock)
         } else {
             switch model.phase {
-            case .loading: ProgressView()
+            case .loading:
+                // A skeleton of the home screen while the database opens.
+                TartibScreen(title: "") {
+                    ForEach(0..<4, id: \.self) { _ in
+                        VStack(alignment: .leading) { Text("TARTIB TARTIB"); Text("TARTIB TARTIB TARTIB TARTIB") }.tartibCard()
+                    }
+                }
+                .redacted(reason: .placeholder)
             case .ready:
                 if model.data.profile == nil && !skipRegistration { RegistrationView() }
                 else { RootView() }

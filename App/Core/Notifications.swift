@@ -63,8 +63,18 @@ enum Notifications {
                             L.t("Прошла неделя без копии", "Як ҳафта нусха сохта нашудааст")))
         }
 
+        let habits = (data.habits ?? []).filter { $0.remindAt != nil }.prefix(10)
+        for habit in habits {
+            let content = UNMutableNotificationContent()
+            content.title = habit.title
+            content.body = L.t("Привычка на сегодня", "Одати имрӯз")
+            content.sound = .default
+            let time = calendar.dateComponents([.hour, .minute], from: habit.remindAt!)
+            center.add(UNNotificationRequest(identifier: "habit-" + habit.id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: time, repeats: true)))
+        }
+
         // iOS keeps at most 64 pending notifications.
-        for item in planned.filter({ $0.date > Date() }).sorted(by: { $0.date < $1.date }).prefix(64) {
+        for item in planned.filter({ $0.date > Date() }).sorted(by: { $0.date < $1.date }).prefix(64 - habits.count) {
             let content = UNMutableNotificationContent()
             content.title = item.title
             content.body = item.body

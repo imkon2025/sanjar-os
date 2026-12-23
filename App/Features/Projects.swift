@@ -11,6 +11,9 @@ struct ProjectEditor: View {
                 LongField(label: L.t("Описание", "Тавсиф"), text: $project.details)
                 ClientPicker(selection: $project.clientId)
             }
+            Section(L.t("Цвет и значок", "Ранг ва нишона")) {
+                ProjectLook(color: $project.color, icon: $project.icon)
+            }
             Section {
                 EnumPicker(label: L.t("Статус", "Ҳолат"), selection: $project.status)
                 EnumPicker(label: L.t("Приоритет", "Аввалият"), selection: $project.priority)
@@ -24,18 +27,65 @@ struct ProjectEditor: View {
     }
 }
 
+extension Project {
+    static let colors = ["315CEB", "7C4DEB", "1B9E8A", "E8833A", "D6456A", "5A6B8C"]
+    static let icons = ["folder.fill", "megaphone.fill", "film.fill", "camera.fill", "cart.fill", "graduationcap.fill", "hammer.fill", "globe", "paintbrush.fill", "chart.line.uptrend.xyaxis"]
+
+    var tint: Color { color.flatMap { UInt32($0, radix: 16) }.map(Color.init(hex:)) ?? Theme.Palette.accent }
+    var symbol: String { icon ?? "folder.fill" }
+}
+
+private struct ProjectLook: View {
+    @Binding var color: String?
+    @Binding var icon: String?
+
+    var body: some View {
+        VStack(spacing: Theme.Space.m) {
+            HStack {
+                ForEach(Project.colors, id: \.self) { hex in
+                    Button { color = hex } label: {
+                        Circle().fill(Color(hex: UInt32(hex, radix: 16)!))
+                            .frame(width: 32, height: 32)
+                            .overlay { if (color ?? Project.colors[0]) == hex { Image(systemName: "checkmark").font(.footnote.bold()).foregroundStyle(.white) } }
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .accessibilityLabel(L.t("Цвет", "Ранг") + " \(hex)")
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: Theme.Space.s) {
+                ForEach(Project.icons, id: \.self) { name in
+                    Button { icon = name } label: {
+                        TartibIcon(symbol: name, color: (icon ?? "folder.fill") == name ? Theme.Palette.accent : Theme.Palette.textSecondary)
+                    }
+                    .accessibilityLabel(name)
+                }
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+}
+
 struct ProjectsView: View {
+    private enum Filter: CaseIterable { case all, active, completed, archived }
+
     @EnvironmentObject private var model: AppModel
     @State private var showTasks = false
     @State private var query = ""
-    @State private var projectStatus: ProjectStatus?
+    @State private var filter = Filter.all
     @State private var openOnly = true
     @State private var project: Project?
     @State private var task: TaskItem?
 
     private var projects: [Project] {
         model.data.projects
-            .filter { projectStatus == nil ? $0.status != .archived : $0.status == projectStatus }
+            .filter { p in
+                switch filter {
+                case .all: p.status != .archived
+                case .active: p.status == .active
+                case .completed: p.status == .completed
+                case .archived: p.status == .archived
+                }
+            }
             .filter { Logic.matches(query, [$0.name, $0.details, model.clientName($0.clientId) ?? ""]) }
             .sorted { ($0.deadline ?? .distantFuture) < ($1.deadline ?? .distantFuture) }
     }
@@ -48,7 +98,8 @@ struct ProjectsView: View {
     }
 
     var body: some View {
-        ScreenList(title: L.t("Проекты", "Лоиҳаҳо")) {
+        TartibScreen(title: L.t("Проекты", "Лоиҳаҳо")) {
+            TartibSearchBar(query: $query)
             Picker("", selection: $showTasks) {
                 Text(L.t("Проекты", "Лоиҳаҳо")).tag(false)
                 Text(L.t("Задачи", "Вазифаҳо")).tag(true)
@@ -56,28 +107,29 @@ struct ProjectsView: View {
             .pickerStyle(.segmented)
 
             if showTasks {
-                Toggle(L.t("Только открытые", "Танҳо кушода"), isOn: $openOnly)
-                if tasks.isEmpty { EmptyRow(text: L.t("Задач нет", "Вазифа нест")) }
-                ForEach(tasks) { item in TaskRow(task: item) { task = item } }
-            } else {
-                Picker(L.t("Статус", "Ҳолат"), selection: $projectStatus) {
-                    Text(L.t("Все, кроме архива", "Ҳама, ғайр аз бойгонӣ")).tag(ProjectStatus?.none)
-                    ForEach(ProjectStatus.allCases, id: \.self) { Text($0.label).tag(ProjectStatus?.some($0)) }
-                }
-                if projects.isEmpty { EmptyRow(text: L.t("Проектов нет", "Лоиҳа нест")) }
-                ForEach(projects) { item in
-                    NavigationLink(destination: ProjectDetail(id: item.id)) {
-                        VStack(spacing: Theme.Space.s) {
-                            InfoRow(title: item.name,
-                                    subtitle: [model.clientName(item.clientId), item.status.label, item.deadline.map { L.date($0) }].compactMap { $0 }.joined(separator: ", "),
-                                    value: "\(Int(Logic.progress(of: item.id, in: model.data) * 100))%")
-                            ProgressView(value: Logic.progress(of: item.id, in: model.data))
-                        }
+                Chips(options: [(true, L.t("Открытые", "Кушода")), (false, L.t("Все", "Ҳама"))], selection: $openOnly)
+                if tasks.isEmpty {
+                    TartibEmptyState(symbol: "checkmark.circle", title: L.t("Задач нет", "Вазифа нест"))
+                } else {
+                    VStack(spacing: Theme.Space.m) {
+                        ForEach(tasks) { item in TaskRow(task: item) { task = item } }
                     }
+                    .tartibCard()
+                }
+            } else {
+                Chips(options: [(Filter.all, L.t("Все", "Ҳама")), (.active, L.t("Активные", "Фаъол")),
+                                (.completed, L.t("Завершённые", "Анҷомёфта")), (.archived, L.t("Архив", "Бойгонӣ"))], selection: $filter)
+                if projects.isEmpty {
+                    TartibEmptyState(symbol: "folder", title: L.t("Проектов нет", "Лоиҳа нест"),
+                                     message: L.t("Проект объединяет задачи, этапы, бюджет и файлы.", "Лоиҳа вазифаҳо, марҳилаҳо, буҷет ва файлҳоро якҷо мекунад."),
+                                     action: L.t("Новый проект", "Лоиҳаи нав")) { project = Project() }
+                }
+                ForEach(projects) { item in
+                    NavigationLink(destination: ProjectDetail(id: item.id)) { card(item) }
+                        .buttonStyle(PressStyle())
                 }
             }
         }
-        .searchable(text: $query, prompt: L.t("Поиск", "Ҷустуҷӯ"))
         .toolbar {
             AddButton {
                 if showTasks { task = TaskItem() } else { project = Project() }
@@ -85,6 +137,22 @@ struct ProjectsView: View {
         }
         .sheet(item: $project) { ProjectEditor(project: $0) }
         .sheet(item: $task) { TaskEditor(task: $0) }
+    }
+
+    private func card(_ item: Project) -> some View {
+        let progress = Logic.progress(of: item.id, in: model.data)
+        let count = model.data.tasks.filter { $0.projectId == item.id }.count
+        return VStack(alignment: .leading, spacing: Theme.Space.m) {
+            HStack(spacing: Theme.Space.m) {
+                TartibIcon(symbol: item.symbol, color: item.tint, size: 48)
+                InfoRow(title: item.name,
+                        subtitle: [model.clientName(item.clientId), item.status.label, item.deadline.map { L.date($0) }].compactMap { $0 }.joined(separator: ", "))
+                Text("\(Int(progress * 100))%").font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(Theme.Palette.textPrimary)
+            }
+            TartibProgressBar(value: progress, color: item.tint)
+            Text(L.t("Задач: \(count)", "Вазифаҳо: \(count)")).font(.footnote).foregroundStyle(Theme.Palette.textSecondary)
+        }
+        .tartibCard()
     }
 }
 

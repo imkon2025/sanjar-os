@@ -23,6 +23,20 @@ enum Assistant {
             task.status = .planned
             return Reply(text: L.t("Создать задачу на сегодня: «\(title)»?", "Барои имрӯз вазифа сохта шавад: «\(title)»?"), proposal: task)
         }
+        if has("reels", "рилс", "сторис", "идея для", "идея барои") {
+            let ideas = data.ideas.filter { $0.category == .content && $0.status != .archived }
+            let contents = data.contents.filter { $0.status == .idea }
+            let hits = ideas.map(SearchHit.idea) + contents.map(SearchHit.content)
+            return Reply(text: hits.isEmpty
+                ? L.t("Идей для контента пока нет. Запишите первую через «+».", "Ҳоло идеяи контент нест. Аввалинашро тавассути «+» нависед.")
+                : L.t("Ваши идеи для контента: \(hits.count). Начните с «\(hits[0].title)».", "Идеяҳои контенти шумо: \(hits.count). Аз «\(hits[0].title)» оғоз кунед."),
+                         hits: hits)
+        }
+        if has("привыч", "одат") {
+            let habits = data.habits ?? []
+            let done = habits.filter { $0.isDone(on: now) }.count
+            return Reply(text: L.t("Привычки сегодня: \(done) из \(habits.count).", "Одатҳои имрӯз: \(done) аз \(habits.count)."))
+        }
         if has("просроч", "таъхир", "ақиб", "қафо") {
             let late = data.tasks.filter { Logic.isOverdue($0, now: now) }
             let projects = data.projects.filter { p in p.status == .active && (p.deadline.map { $0 < Calendar.current.startOfDay(for: now) } ?? false) }
@@ -77,21 +91,120 @@ enum Assistant {
     }
 }
 
-/// The assistant is not offered yet. The rules above stay for when it returns.
+private struct Message: Identifiable {
+    let id = UUID()
+    let question: String
+    var reply: Reply
+}
+
 struct AssistantView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var input = ""
+    @State private var messages: [Message] = []
+    @State private var thinking = false
+
     var body: some View {
-        VStack(spacing: Theme.Space.l) {
-            Image(systemName: "wrench.and.screwdriver")
-                .font(.system(size: 56))
-                .foregroundStyle(Theme.Palette.accentText)
-                .accessibilityHidden(true)
-            Text(L.t("AI-помощник в разработке", "Ёрдамчии AI дар коркард аст"))
-                .font(.largeTitle.weight(.medium))
-                .foregroundStyle(Theme.Palette.textPrimary)
+        let ai = LocalAI.current()
+        TartibScreen(title: L.t("Ассистент", "Ёрдамчӣ")) {
+            if messages.isEmpty {
+                VStack(spacing: Theme.Space.m) {
+                    Image("ArtAssistant").resizable().scaledToFit().frame(height: 160).accessibilityHidden(true)
+                    Text(L.t("Чем помочь?", "Чӣ гуна кӯмак карда метавонам?"))
+                        .font(.title2.weight(.semibold)).multilineTextAlignment(.center)
+                    Text(ai.unavailableReason == nil
+                         ? L.t("Локальная модель готова. Данные не покидают iPhone.", "Модели маҳаллӣ омода аст. Маълумот аз iPhone берун намеравад.")
+                         : L.t("Отвечаю по вашим данным на этом iPhone: готовые команды и поиск. Свободный разговор пока в разработке.",
+                               "Аз рӯйи маълумоти шумо дар ҳамин iPhone ҷавоб медиҳам: фармонҳои тайёр ва ҷустуҷӯ. Суҳбати озод ҳоло дар коркард аст."))
+                        .font(.footnote).foregroundStyle(Theme.Palette.textSecondary).multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                quick(L.t("План дня на сегодня", "Нақшаи рӯз барои имрӯз"), "sun.max.fill")
+                quick(L.t("Что просрочено?", "Чӣ таъхир ёфт?"), "exclamationmark.circle.fill")
+                quick(L.t("Расходы за месяц", "Хароҷоти ин моҳ"), "chart.pie.fill")
+                quick(L.t("Как идут проекты?", "Лоиҳаҳо чӣ хеланд?"), "folder.fill")
+                quick(L.t("Идея для Reels", "Идея барои Reels"), "film.fill")
+                quick(L.t("Отчёт за неделю", "Ҳисоботи ҳафта"), "doc.text.fill")
+            } else {
+                Button(L.t("Новый разговор", "Суҳбати нав")) { messages = [] }.font(.subheadline)
+            }
+
+            ForEach(messages.reversed()) { message in
+                VStack(alignment: .leading, spacing: Theme.Space.m) {
+                    Text(message.question).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.Palette.accentText)
+                    Text(message.reply.text).textSelection(.enabled)
+                    if let task = message.reply.proposal {
+                        Button(L.t("Создать задачу", "Сохтани вазифа")) {
+                            model.save(task)
+                            Haptic.success()
+                            if let i = messages.firstIndex(where: { $0.id == message.id }) {
+                                messages[i].reply = Reply(text: L.t("Задача создана.", "Вазифа сохта шуд."))
+                            }
+                        }
+                        .accessibilityIdentifier("confirmProposal")
+                    }
+                    HitRows(hits: message.reply.hits)
+                }
+                .tartibCard()
+            }
         }
-        .multilineTextAlignment(.center)
-        .padding(Theme.Space.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.Palette.background)
+        .safeAreaInset(edge: .bottom) {
+            HStack(spacing: Theme.Space.s) {
+                TartibTextField(prompt: L.t("Спросите или «добавь задачу …»", "Пурсед ё «вазифа илова кун …»"), text: $input, id: "question")
+                    .onSubmit { ask(input) }
+                Button { ask(input) } label: { Image(systemName: "arrow.up.circle.fill").font(.system(size: 40)) }
+                    .disabled(!filled(input) || thinking)
+                    .accessibilityLabel(L.t("Отправить", "Фиристодан"))
+                    .accessibilityIdentifier("send")
+            }
+            .padding(Theme.Space.m)
+        }
+    }
+
+    private func quick(_ text: String, _ symbol: String) -> some View {
+        Button { ask(text) } label: {
+            HStack(spacing: Theme.Space.m) {
+                TartibIcon(symbol: symbol, size: 36)
+                Text(text).font(.body.weight(.medium)).foregroundStyle(Theme.Palette.textPrimary)
+                Spacer()
+            }
+            .tartibCard(padding: Theme.Space.m)
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func ask(_ question: String) {
+        guard filled(question), !thinking else { return }
+        input = ""
+        if let reply = Assistant.rules(question, data: model.data) {
+            messages.append(Message(question: question, reply: reply))
+            return
+        }
+        // No rule matched: look the words up, then let the local model phrase an answer if there is one.
+        var hits: [SearchHit] = []
+        var seen = Set<String>()
+        for word in Assistant.keywords(question) {
+            for hit in SearchHit.find(String(word.prefix(max(4, word.count - 2))), in: model.data) where seen.insert(hit.id).inserted {
+                hits.append(hit)
+            }
+        }
+        var found = hits.isEmpty ? L.t("Ничего не найдено.", "Чизе ёфт нашуд.") : L.t("Вот что нашлось:", "Ин ёфт шуд:")
+        if LocalAI.current().unavailableReason != nil {
+            found = L.t("Свободные ответы пока в разработке. ", "Ҷавобҳои озод ҳоло дар коркарданд. ") + found
+        }
+        messages.append(Message(question: question, reply: Reply(text: found, hits: hits)))
+
+        let ai = LocalAI.current()
+        guard ai.unavailableReason == nil else { return }
+        let id = messages[messages.count - 1].id
+        thinking = true
+        Task {
+            defer { thinking = false }
+            do {
+                let text = try await ai.answer(question, context: Assistant.context(for: hits))
+                if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].reply.text = text }
+            } catch {
+                model.errorMessage = L.t("Модель не смогла ответить.", "Модел ҷавоб дода натавонист.")
+            }
+        }
     }
 }

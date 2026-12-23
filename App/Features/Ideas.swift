@@ -78,32 +78,60 @@ private struct ConvertSection: View {
 }
 
 struct IdeasView: View {
+    private enum Filter: Hashable { case all, favorites, category(IdeaCategory) }
+
     @EnvironmentObject private var model: AppModel
     @State private var query = ""
-    @State private var category: IdeaCategory?
+    @State private var filter = Filter.all
     @State private var editing: Idea?
 
     private var ideas: [Idea] {
         model.data.ideas
-            .filter { category == nil ? $0.status != .archived : $0.category == category }
+            .filter { idea in
+                switch filter {
+                case .all: idea.status != .archived
+                case .favorites: idea.favorite == true
+                case .category(let category): idea.category == category
+                }
+            }
             .filter { Logic.matches(query, [$0.title, $0.details, $0.tags, $0.category.label]) }
             .sorted { $0.createdAt > $1.createdAt }
     }
 
     var body: some View {
-        ScreenList(title: L.t("Идеи", "Идеяҳо")) {
-            Picker(L.t("Категория", "Категория"), selection: $category) {
-                Text(L.t("Все активные", "Ҳама фаъолҳо")).tag(IdeaCategory?.none)
-                ForEach(IdeaCategory.allCases, id: \.self) { Text($0.label).tag(IdeaCategory?.some($0)) }
+        TartibScreen(title: L.t("Идеи", "Идеяҳо")) {
+            TartibSearchBar(query: $query)
+            Chips(options: [(Filter.all, L.t("Все", "Ҳама")), (.favorites, L.t("Избранное", "Интихобшуда"))]
+                + IdeaCategory.allCases.map { (Filter.category($0), $0.label) }, selection: $filter)
+            if ideas.isEmpty {
+                TartibEmptyState(art: "ArtIdea", title: L.t("Идей нет", "Идея нест"),
+                                 message: L.t("Большое начинается с маленькой мысли.", "Корҳои калон аз фикри хурд оғоз мешаванд."),
+                                 action: L.t("Добавить идею", "Илова кардани идея")) { editing = Idea() }
             }
-            if ideas.isEmpty { EmptyRow(text: L.t("Идей нет", "Идея нест")) }
             ForEach(ideas) { item in
-                Button { editing = item } label: {
-                    InfoRow(title: item.title, subtitle: "\(item.category.label), \(L.date(item.createdAt))", value: item.status.label)
+                HStack(spacing: Theme.Space.m) {
+                    Button { editing = item } label: {
+                        InfoRow(title: item.title,
+                                subtitle: [item.category.label, item.status.label, item.tags].filter { !$0.isEmpty }.joined(separator: ", "))
+                    }
+                    .buttonStyle(PressStyle())
+                    Button {
+                        var copy = item
+                        copy.favorite = item.favorite != true
+                        Haptic.tap()
+                        model.save(copy)
+                    } label: {
+                        Image(systemName: item.favorite == true ? "star.fill" : "star")
+                            .font(.title3)
+                            .foregroundStyle(item.favorite == true ? Theme.Palette.warning : Theme.Palette.softBlue)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(L.t("Избранное", "Интихобшуда"))
+                    .accessibilityIdentifier("favorite-\(item.title)")
                 }
+                .tartibCard()
             }
         }
-        .searchable(text: $query, prompt: L.t("Поиск", "Ҷустуҷӯ"))
         .toolbar { AddButton { editing = Idea() } }
         .sheet(item: $editing) { IdeaEditor(idea: $0) }
     }

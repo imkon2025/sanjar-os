@@ -24,27 +24,63 @@ struct ClientEditor: View {
     }
 }
 
+extension Client {
+    var initial: String { String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased() }
+}
+
 struct ClientsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var query = ""
+    @State private var status: ClientStatus?
     @State private var client: Client?
 
     private var clients: [Client] {
         model.data.clients
+            .filter { status == nil || $0.status == status }
             .filter { Logic.matches(query, [$0.name, $0.company, $0.phone, $0.telegram, $0.instagram, $0.email, $0.notes]) }
             .sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
     }
 
     var body: some View {
-        ScreenList(title: L.t("Клиенты", "Муштариён")) {
-            if clients.isEmpty { EmptyRow(text: L.t("Клиентов нет", "Муштарӣ нест")) }
+        TartibScreen(title: L.t("Клиенты", "Муштариён")) {
+            TartibSearchBar(query: $query)
+            if !model.data.clients.isEmpty {
+                HStack(spacing: Theme.Space.l) {
+                    Image(systemName: "person.2.fill").font(.title)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("\(model.data.clients.count)").font(.largeTitle.weight(.bold)).monospacedDigit()
+                        Text(L.t("Всего клиентов", "Ҳамагӣ муштариён")).font(.subheadline)
+                    }
+                    Spacer()
+                }
+                .foregroundStyle(.white)
+                .padding(Theme.Space.xl)
+                .background(Theme.hero, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+                Chips(options: [(ClientStatus?.none, L.t("Все", "Ҳама"))] + ClientStatus.allCases.map { (ClientStatus?.some($0), $0.label) }, selection: $status)
+            }
+            if clients.isEmpty {
+                TartibEmptyState(symbol: "person.2", title: L.t("Клиентов нет", "Муштарӣ нест"),
+                                 action: L.t("Добавить клиента", "Илова кардани муштарӣ")) { client = Client() }
+            }
             ForEach(clients) { item in
                 NavigationLink(destination: ClientDetail(id: item.id)) {
-                    InfoRow(title: item.name, subtitle: item.company, value: item.status.label)
+                    HStack(spacing: Theme.Space.l) {
+                        Text(item.initial)
+                            .font(.title2.weight(.semibold)).foregroundStyle(.white)
+                            .frame(width: 52, height: 52)
+                            .background(Theme.hero, in: Circle())
+                        InfoRow(title: item.name, subtitle: [item.company, item.phone].filter { !$0.isEmpty }.joined(separator: ", "))
+                        Text(item.status.label)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(item.status == .active ? Theme.Palette.successText : Theme.Palette.textSecondary)
+                            .padding(.horizontal, Theme.Space.s).padding(.vertical, Theme.Space.xs)
+                            .background((item.status == .active ? Theme.Palette.success : Theme.Palette.textSecondary).opacity(0.14), in: Capsule())
+                    }
+                    .tartibCard()
                 }
+                .buttonStyle(PressStyle())
             }
         }
-        .searchable(text: $query, prompt: L.t("Поиск", "Ҷустуҷӯ"))
         .toolbar { AddButton { client = Client() } }
         .sheet(item: $client) { ClientEditor(client: $0) }
     }
@@ -107,10 +143,26 @@ struct ClientDetail: View {
                 }
             }
 
-            Section(L.t("Платежи", "Пардохтҳо")) {
-                ForEach(Currency.allCases.filter { totals[$0] != nil }, id: \.self) { currency in
-                    InfoRow(title: L.t("Получено", "Гирифта шуд"), value: L.money(totals[currency]!.income, currency))
+            // Price is the budget of the client's projects; the rest comes from the payments below.
+            Section(L.t("Расчёты", "Ҳисобу китоб")) {
+                ForEach(Currency.allCases.filter { c in totals[c] != nil || projects.contains { $0.currency == c && $0.budget > 0 } }, id: \.self) { currency in
+                    let price = projects.filter { $0.currency == currency }.reduce(0) { $0 + $1.budget }
+                    let received = totals[currency]?.income ?? 0
+                    let advance = records.filter { $0.kind == .advance && $0.currency == currency }.reduce(0) { $0 + $1.amount }
+                    if price > 0 { InfoRow(title: L.t("Стоимость услуг", "Нархи хизматрасонӣ"), value: L.money(price, currency)) }
+                    InfoRow(title: L.t("Получено", "Гирифта шуд"), value: L.money(received, currency))
+                    if advance > 0 { InfoRow(title: L.t("Из них предоплата", "Аз он пешпардохт"), value: L.money(advance, currency)) }
+                    if price > 0 { InfoRow(title: L.t("Остаток оплаты", "Бақияи пардохт"), value: L.money(max(price - received, 0), currency)) }
+                    if let owed = totals[currency]?.owedToMe, owed > 0 {
+                        InfoRow(title: L.t("Долг клиента", "Қарзи муштарӣ"), value: L.money(owed, currency), valueColor: Theme.Palette.dangerText)
+                    }
                 }
+                if totals.isEmpty && !projects.contains(where: { $0.budget > 0 }) {
+                    EmptyRow(text: L.t("Укажите бюджет проекта или добавьте платёж.", "Буҷети лоиҳаро нависед ё пардохт илова кунед."))
+                }
+            }
+
+            Section(L.t("Платежи", "Пардохтҳо")) {
                 ForEach(records) { item in Button { money = item } label: { MoneyRow(money: item) } }
                 Button(L.t("Добавить платёж", "Илова кардани пардохт")) {
                     var new = Money()

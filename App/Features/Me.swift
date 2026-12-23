@@ -30,6 +30,7 @@ struct MeView: View {
                 module(L.t("Контент", "Контент"), "film.fill", model.data.contents.count) { ContentStudioView() }
                 module(L.t("Календарь", "Тақвим"), "calendar", model.data.events.count) { CalendarView() }
                 module(L.t("Идеи", "Идеяҳо"), "lightbulb.fill", model.data.ideas.count) { IdeasView() }
+                module(L.t("Привычки", "Одатҳо"), "flame.fill", model.data.habits?.count ?? 0) { HabitsView() }
                 module(L.t("Ассистент", "Ёрдамчӣ"), "sparkles", nil) { AssistantView() }
                 module(L.t("Поиск", "Ҷустуҷӯ"), "magnifyingglass", nil) { SearchView() }
                 module(L.t("Корзина", "Сабад"), "trash.fill", nil) { TrashView() }

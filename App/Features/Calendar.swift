@@ -35,8 +35,10 @@ private struct DayEntry: Identifiable {
 }
 
 struct CalendarView: View {
+    private enum Mode: CaseIterable { case month, week, agenda }
+
     @EnvironmentObject private var model: AppModel
-    @State private var agenda = false
+    @State private var mode = Mode.month
     @State private var month = Date()
     @State private var selected = Date()
     @State private var event: Event?
@@ -44,11 +46,7 @@ struct CalendarView: View {
     @State private var project: Project?
     @State private var content: TartibData.Content?
 
-    private var calendar: Calendar {
-        var calendar = Calendar.current
-        calendar.firstWeekday = 2
-        return calendar
-    }
+    private let calendar = Calendar.tartib
 
     private var entries: [DayEntry] {
         let data = model.data
@@ -71,30 +69,30 @@ struct CalendarView: View {
     var body: some View {
         let entries = entries
         let conflicts = Logic.conflicts(model.data.events)
+        let busy = Set(entries.map { calendar.startOfDay(for: $0.date) })
 
-        ScreenList(title: L.t("Календарь", "Тақвим")) {
-            Picker("", selection: $agenda) {
-                Text(L.t("Месяц", "Моҳ")).tag(false)
-                Text(L.t("Повестка", "Рӯйхат")).tag(true)
+        TartibScreen(title: L.t("Календарь", "Тақвим")) {
+            Picker("", selection: $mode) {
+                Text(L.t("Месяц", "Моҳ")).tag(Mode.month)
+                Text(L.t("Неделя", "Ҳафта")).tag(Mode.week)
+                Text(L.t("Повестка", "Рӯйхат")).tag(Mode.agenda)
             }
             .pickerStyle(.segmented)
 
-            if agenda {
+            switch mode {
+            case .month:
+                MonthGrid(month: $month, selected: $selected, busy: busy)
+                day(selected, entries, conflicts)
+            case .week:
+                week(busy)
+                day(selected, entries, conflicts)
+            case .agenda:
                 let start = calendar.startOfDay(for: Date())
                 let end = calendar.date(byAdding: .day, value: 30, to: start)!
                 let upcoming = Dictionary(grouping: entries.filter { $0.date >= start && $0.date < end }) { calendar.startOfDay(for: $0.date) }
-                if upcoming.isEmpty { EmptyRow(text: L.t("На 30 дней ничего нет", "Дар 30 рӯз чизе нест")) }
-                ForEach(upcoming.keys.sorted(), id: \.self) { day in
-                    Section(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(L.locale))) {
-                        ForEach(upcoming[day]!) { row($0, conflicts) }
-                    }
-                }
-            } else {
-                Section { grid(entries) }
-                Section(selected.formatted(.dateTime.day().month(.wide).locale(L.locale))) {
-                    let day = entries.filter { calendar.isDate($0.date, inSameDayAs: selected) }
-                    if day.isEmpty { EmptyRow(text: L.t("Свободный день", "Рӯзи холӣ")) }
-                    ForEach(day) { row($0, conflicts) }
+                if upcoming.isEmpty { TartibEmptyState(art: "ArtCalendar", title: L.t("На 30 дней ничего нет", "Дар 30 рӯз чизе нест")) }
+                ForEach(upcoming.keys.sorted(), id: \.self) { date in
+                    day(date, entries, conflicts)
                 }
             }
         }
@@ -113,6 +111,41 @@ struct CalendarView: View {
         .sheet(item: $content) { ContentEditor(content: $0) }
     }
 
+    private func week(_ busy: Set<Date>) -> some View {
+        let start = calendar.dateInterval(of: .weekOfYear, for: selected)!.start
+        func move(_ weeks: Int) { selected = calendar.date(byAdding: .day, value: weeks * 7, to: selected)! }
+        return VStack(spacing: Theme.Space.s) {
+            HStack {
+                Button { move(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 32) }
+                Spacer()
+                Text(selected.formatted(.dateTime.month(.wide).year().locale(L.locale))).font(.headline)
+                Spacer()
+                Button { move(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 32) }
+            }
+            HStack(spacing: 0) {
+                ForEach(0..<7, id: \.self) { offset in
+                    let date = calendar.date(byAdding: .day, value: offset, to: start)!
+                    VStack(spacing: Theme.Space.xs) {
+                        Text(date.formatted(.dateTime.weekday(.abbreviated).locale(L.locale))).font(.caption).foregroundStyle(Theme.Palette.textSecondary)
+                        DayCell(date: date, selected: $selected, busy: busy)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.borderless)
+        .tartibCard(padding: Theme.Space.m)
+    }
+
+    private func day(_ date: Date, _ entries: [DayEntry], _ conflicts: Set<String>) -> some View {
+        let items = entries.filter { calendar.isDate($0.date, inSameDayAs: date) }
+        return VStack(alignment: .leading, spacing: Theme.Space.m) {
+            TartibHeader(title: date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(L.locale)))
+            if items.isEmpty { EmptyRow(text: L.t("Свободный день", "Рӯзи холӣ")) }
+            ForEach(items) { row($0, conflicts) }
+        }
+        .tartibCard()
+    }
+
     private func row(_ entry: DayEntry, _ conflicts: Set<String>) -> some View {
         Button {
             switch entry.source {
@@ -122,62 +155,15 @@ struct CalendarView: View {
             case .content(let item): content = item
             }
         } label: {
-            InfoRow(title: entry.title,
-                    subtitle: "\(entry.date.formatted(.dateTime.hour().minute().locale(L.locale))), \(entry.kind)",
-                    value: conflicts.contains(entry.id) ? L.t("Пересечение", "Бархӯрд") : "",
-                    valueColor: Theme.Palette.warning)
-        }
-    }
-
-    private func grid(_ entries: [DayEntry]) -> some View {
-        let start = calendar.dateInterval(of: .month, for: month)!.start
-        let count = calendar.range(of: .day, in: .month, for: month)!.count
-        let offset = (calendar.component(.weekday, from: start) - calendar.firstWeekday + 7) % 7
-        let busy = Set(entries.map { calendar.startOfDay(for: $0.date) })
-        let weekdays = L.t("Пн Вт Ср Чт Пт Сб Вс", "Дш Сш Чш Пш Ҷм Шн Яш").split(separator: " ").map(String.init)
-
-        return VStack(spacing: Theme.Space.s) {
-            HStack {
-                Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 32) }
-                Spacer()
-                Text(month.formatted(.dateTime.month(.wide).year().locale(L.locale))).font(.headline)
-                Spacer()
-                Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 32) }
-            }
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
-            HStack(spacing: 0) {
-                ForEach(weekdays, id: \.self) { Text($0).font(.caption).foregroundStyle(Theme.Palette.textSecondary).frame(maxWidth: .infinity) }
-            }
-            // One list with one id per cell: blanks before the first day, then the days.
-            LazyVGrid(columns: columns, spacing: Theme.Space.xs) {
-                ForEach(0..<(offset + count), id: \.self) { cell in
-                    if cell < offset {
-                        Color.clear.frame(height: 40)
-                    } else {
-                        dayCell(calendar.date(byAdding: .day, value: cell - offset, to: start)!, busy: busy)
-                    }
-                }
+            HStack(spacing: Theme.Space.m) {
+                Text(entry.date.formatted(.dateTime.hour().minute().locale(L.locale)))
+                    .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Theme.Palette.accentText)
+                    .frame(minWidth: 48, alignment: .leading)
+                InfoRow(title: entry.title, subtitle: entry.kind,
+                        value: conflicts.contains(entry.id) ? L.t("Пересечение", "Бархӯрд") : "",
+                        valueColor: Theme.Palette.warningText)
             }
         }
-        .buttonStyle(.borderless)
-    }
-
-    private func dayCell(_ date: Date, busy: Set<Date>) -> some View {
-        Button { selected = date } label: {
-            VStack(spacing: 2) {
-                Text("\(calendar.component(.day, from: date))")
-                    .monospacedDigit()
-                    .foregroundStyle(calendar.isDateInToday(date) ? Theme.Palette.accentText : Theme.Palette.textPrimary)
-                Circle().fill(busy.contains(date) ? Theme.Palette.accent : .clear).frame(width: 4, height: 4)
-            }
-            .frame(maxWidth: .infinity, minHeight: 40)
-            .background(calendar.isDate(date, inSameDayAs: selected) ? Theme.Palette.hairline : .clear,
-                        in: RoundedRectangle(cornerRadius: Theme.Radius.control))
-        }
-    }
-
-    private func shift(_ months: Int) {
-        month = calendar.date(byAdding: .month, value: months, to: month)!
-        selected = calendar.dateInterval(of: .month, for: month)!.start
+        .buttonStyle(PressStyle())
     }
 }

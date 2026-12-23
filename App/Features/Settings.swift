@@ -18,6 +18,7 @@ struct SettingsView: View {
                     Text("Русский").tag("ru")
                 }
                 .pickerStyle(.segmented)
+                InfoRow(title: L.t("Оформление", "Намуди зоҳирӣ"), value: L.t("Светлое", "Равшан"))
             }
 
             Section(L.t("Безопасность", "Амният")) {

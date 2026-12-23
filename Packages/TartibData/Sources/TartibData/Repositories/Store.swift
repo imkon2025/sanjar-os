@@ -15,6 +15,7 @@ public struct Dataset: Codable, Sendable {
     public var attachments: [Attachment] = []
     /// Optional so that backups and snapshots made before profiles existed still decode.
     public var profiles: [Profile]?
+    public var habits: [Habit]?
     public init() {}
 
     public var profile: Profile? { profiles?.first }
@@ -22,7 +23,7 @@ public struct Dataset: Codable, Sendable {
     /// When the oldest record that still exists was made.
     public var firstRecord: Date? {
         (tasks.map(\.createdAt) + projects.map(\.createdAt) + clients.map(\.createdAt) + contents.map(\.createdAt)
-            + ideas.map(\.createdAt) + money.map(\.createdAt) + events.map(\.createdAt)).min()
+            + ideas.map(\.createdAt) + money.map(\.createdAt) + events.map(\.createdAt) + (habits ?? []).map(\.createdAt)).min()
     }
 
     /// Rows that are not in the trash.
@@ -39,13 +40,14 @@ public struct Dataset: Codable, Sendable {
         d.events = events.filter { $0.deletedAt == nil }
         d.attachments = attachments.filter { $0.deletedAt == nil }
         d.profiles = profiles
+        d.habits = habits?.filter { $0.deletedAt == nil }
         return d
     }
 
     public var count: Int {
         clients.count + projects.count + stages.count + tasks.count + interactions.count
             + contents.count + ideas.count + money.count + events.count + attachments.count
-            + (profiles?.count ?? 0)
+            + (profiles?.count ?? 0) + (habits?.count ?? 0)
     }
 }
 
@@ -77,6 +79,7 @@ public final class Store {
             d.events = try Event.fetchAll(db)
             d.attachments = try Attachment.fetchAll(db)
             d.profiles = try Profile.fetchAll(db)
+            d.habits = try Habit.fetchAll(db)
             return d
         }
     }
@@ -137,6 +140,8 @@ public final class Store {
             try replace(data.attachments)
             // Data from before profiles existed keeps the current one.
             if let profiles = data.profiles { try replace(profiles) }
+            // A backup from before habits has none: restoring it means none.
+            try replace(data.habits ?? [])
         }
     }
 }

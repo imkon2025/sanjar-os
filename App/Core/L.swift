@@ -87,11 +87,11 @@ extension ContentStatus: Labeled {
         switch self {
         case .idea: L.t("Идея", "Идея")
         case .script: L.t("Сценарий", "Сенария")
-        case .readyToFilm: L.t("Готов к съёмке", "Омодаи наворбардорӣ")
+        case .readyToFilm: L.t("Подготовка", "Омодагӣ")
         case .filming: L.t("Съёмка", "Наворбардорӣ")
         case .editing: L.t("Монтаж", "Монтаж")
         case .review: L.t("Проверка", "Санҷиш")
-        case .scheduled: L.t("Запланирован", "Ба нақша гирифта")
+        case .scheduled: L.t("Готово", "Тайёр")
         case .published: L.t("Опубликован", "Нашр шуд")
         }
     }

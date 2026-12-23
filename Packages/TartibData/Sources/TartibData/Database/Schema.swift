@@ -38,6 +38,23 @@ enum Schema {
                 t.column("photo", .blob)
             }
         }
+        migrator.registerMigration("v3") { db in
+            try db.alter(table: "project") { t in
+                t.add(column: "color", .text)
+                t.add(column: "icon", .text)
+            }
+            try db.alter(table: "idea") { $0.add(column: "favorite", .integer) }
+            try db.create(table: "habit") { t in
+                t.primaryKey("id", .text)
+                t.column("createdAt", .datetime).notNull()
+                t.column("updatedAt", .datetime).notNull()
+                t.column("deletedAt", .datetime)
+                t.column("title", .text)
+                t.column("goal", .text)
+                t.column("days", .text)
+                t.column("remindAt", .datetime)
+            }
+        }
         return migrator
     }
 }

@@ -43,20 +43,32 @@ struct TaskRow: View {
 
     var body: some View {
         HStack(spacing: Theme.Space.m) {
-            Button { model.toggleDone(task) } label: {
+            Button {
+                if task.status != .completed { Haptic.success() }
+                model.toggleDone(task)
+            } label: {
                 Image(systemName: task.status == .completed ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(task.status == .completed ? Theme.Palette.success : Theme.Palette.textSecondary)
+                    .foregroundStyle(task.status == .completed ? Theme.Palette.accent : Theme.Palette.softBlue)
             }
             .accessibilityLabel(L.t("Выполнено", "Иҷро шуд"))
             .accessibilityIdentifier("done-\(task.title)")
             Button(action: edit) {
                 InfoRow(title: task.title, subtitle: subtitle,
                         value: Logic.isOverdue(task, now: Date()) ? L.t("Просрочена", "Таъхир") : "",
-                        valueColor: Theme.Palette.danger)
+                        valueColor: Theme.Palette.dangerText)
             }
         }
         .buttonStyle(.borderless)
+        .contextMenu {
+            Button(L.t("В план дня", "Ба нақшаи рӯз"), systemImage: "sun.max") {
+                var copy = task
+                copy.plannedDay = Date()
+                if copy.status == .inbox { copy.status = .planned }
+                model.save(copy)
+            }
+            Button(L.t("Удалить", "Нест кардан"), systemImage: "trash", role: .destructive) { model.trash(task) }
+        }
         .swipeActions {
             Button(L.t("Удалить", "Нест кардан"), role: .destructive) { model.trash(task) }
         }

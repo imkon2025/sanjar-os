@@ -178,6 +178,7 @@ struct TrashView: View {
         result += rows(all.ideas, \.title)
         result += rows(all.money) { "\($0.note.isEmpty ? $0.category.label : $0.note), \(L.money($0.amount, $0.currency))" }
         result += rows(all.events, \.title)
+        result += rows(all.habits ?? [], \.title)
         return result.sorted { $0.date > $1.date }
     }
 

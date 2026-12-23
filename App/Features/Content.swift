@@ -34,67 +34,124 @@ struct ContentEditor: View {
 }
 
 struct ContentStudioView: View {
-    private enum Mode: CaseIterable { case workflow, plan, stats }
+    private enum Mode: CaseIterable { case board, calendar, stats }
 
     @EnvironmentObject private var model: AppModel
-    @State private var mode = Mode.workflow
+    @State private var mode = Mode.board
+    @State private var type: ContentType?
     @State private var query = ""
+    @State private var month = Date()
+    @State private var selected = Date()
     @State private var editing: TartibData.Content?
 
     private var items: [TartibData.Content] {
-        model.data.contents.filter { Logic.matches(query, [$0.title, $0.idea, $0.script, $0.caption, $0.hashtags]) }
+        model.data.contents
+            .filter { type == nil || $0.type == type }
+            .filter { Logic.matches(query, [$0.title, $0.idea, $0.script, $0.caption, $0.hashtags]) }
     }
 
     var body: some View {
-        ScreenList(title: L.t("Контент", "Контент")) {
+        TartibScreen(title: L.t("Контент", "Контент")) {
+            TartibSearchBar(query: $query)
+            Button { editing = TartibData.Content() } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: Theme.Space.xs) {
+                        Text(L.t("Новая идея", "Идеяи нав")).font(.title3.weight(.semibold))
+                        Text(L.t("Reels, сценарий, Stories, пост", "Reels, сенария, Stories, пост")).font(.subheadline)
+                    }
+                    Spacer()
+                    Image("ArtContent").resizable().scaledToFit().frame(height: 72).accessibilityHidden(true)
+                }
+                .foregroundStyle(.white)
+                .padding(Theme.Space.l)
+                .background(Theme.hero, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
+
             Picker("", selection: $mode) {
-                Text(L.t("Этапы", "Марҳилаҳо")).tag(Mode.workflow)
-                Text(L.t("План", "Нақша")).tag(Mode.plan)
+                Text(L.t("Доска", "Тахта")).tag(Mode.board)
+                Text(L.t("Календарь", "Тақвим")).tag(Mode.calendar)
                 Text(L.t("Итоги", "Омор")).tag(Mode.stats)
             }
             .pickerStyle(.segmented)
 
-            if model.data.contents.isEmpty { EmptyRow(text: L.t("Контента нет", "Контент нест")) }
             switch mode {
-            case .workflow:
-                ForEach(ContentStatus.allCases, id: \.self) { status in
-                    let group = items.filter { $0.status == status }
-                    if !group.isEmpty {
-                        Section("\(status.label), \(group.count)") { ForEach(group) { row($0) } }
-                    }
-                }
-            case .plan:
-                Section(L.t("По дате публикации", "Аз рӯйи санаи нашр")) {
-                    ForEach(items.filter { $0.publishDate != nil }.sorted { $0.publishDate! < $1.publishDate! }) { row($0) }
-                }
-                Section(L.t("Без даты", "Бе сана")) {
-                    ForEach(items.filter { $0.publishDate == nil }) { row($0) }
+            case .board:
+                Chips(options: [(ContentType?.none, L.t("Все", "Ҳама"))] + ContentType.allCases.map { (ContentType?.some($0), $0.label) }, selection: $type)
+                if items.isEmpty { TartibEmptyState(art: "ArtContent", title: L.t("Контента нет", "Контент нест")) }
+                else { board }
+            case .calendar:
+                let calendar = Calendar.tartib
+                MonthGrid(month: $month, selected: $selected, busy: Set(items.compactMap { $0.publishDate.map { calendar.startOfDay(for: $0) } }))
+                let day = items.filter { $0.publishDate.map { calendar.isDate($0, inSameDayAs: selected) } ?? false }
+                if day.isEmpty { EmptyRow(text: L.t("В этот день публикаций нет", "Дар ин рӯз нашр нест")) }
+                ForEach(day) { card($0) }
+                let undated = items.filter { $0.publishDate == nil }
+                if !undated.isEmpty {
+                    TartibHeader(title: L.t("Без даты", "Бе сана"))
+                    ForEach(undated) { card($0) }
                 }
             case .stats:
                 stats
             }
         }
-        .searchable(text: $query, prompt: L.t("Поиск", "Ҷустуҷӯ"))
         .toolbar { AddButton { editing = TartibData.Content() } }
         .sheet(item: $editing) { ContentEditor(content: $0) }
     }
 
-    private func row(_ item: TartibData.Content) -> some View {
-        Button { editing = item } label: {
-            InfoRow(title: item.title, subtitle: [item.type.label, item.publishDate.map { L.date($0) }, model.clientName(item.clientId)].compactMap { $0 }.joined(separator: ", "))
-        }
-        .swipeActions(edge: .leading) {
-            if item.status != .published {
-                Button(L.t("Дальше", "Қадами оянда")) {
-                    var copy = item
-                    let all = ContentStatus.allCases
-                    copy.status = all[all.firstIndex(of: item.status)! + 1]
-                    if copy.status == .published, copy.publishDate == nil { copy.publishDate = Date() }
-                    model.save(copy)
+    /// One column per production stage, in order.
+    private var board: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: Theme.Space.m) {
+                ForEach(ContentStatus.allCases, id: \.self) { status in
+                    let group = items.filter { $0.status == status }
+                    VStack(alignment: .leading, spacing: Theme.Space.m) {
+                        HStack {
+                            Text(status.label).font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text("\(group.count)").font(.subheadline).monospacedDigit().foregroundStyle(Theme.Palette.textSecondary)
+                        }
+                        ForEach(group) { card($0) }
+                    }
+                    .padding(Theme.Space.m)
+                    .frame(width: 248, alignment: .topLeading)
+                    .background(Theme.Palette.lightBlue.opacity(0.5), in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
                 }
-                .tint(Theme.Palette.accentFill)
+            }
+            .padding(.bottom, Theme.Space.l)
+        }
+    }
+
+    private func card(_ item: TartibData.Content) -> some View {
+        HStack(alignment: .top, spacing: Theme.Space.s) {
+            Button { editing = item } label: {
+                InfoRow(title: item.title, subtitle: [item.type.label, item.publishDate.map { L.date($0) }, model.clientName(item.clientId) ?? model.projectName(item.projectId)].compactMap { $0 }.joined(separator: ", "))
+            }
+            .buttonStyle(PressStyle())
+            if item.status != .published {
+                Button { advance(item) } label: { Image(systemName: "arrow.right.circle.fill").font(.title2) }
+                    .accessibilityLabel(L.t("Дальше", "Қадами оянда"))
             }
         }
+        .tartibCard(padding: Theme.Space.m)
+        .contextMenu {
+            ForEach(ContentStatus.allCases, id: \.self) { status in
+                Button(status.label) { move(item, to: status) }
+            }
+        }
+    }
+
+    private func advance(_ item: TartibData.Content) {
+        let all = ContentStatus.allCases
+        move(item, to: all[all.firstIndex(of: item.status)! + 1])
+    }
+
+    private func move(_ item: TartibData.Content, to status: ContentStatus) {
+        var copy = item
+        copy.status = status
+        if status == .published, copy.publishDate == nil { copy.publishDate = Date() }
+        Haptic.tap()
+        model.save(copy)
     }
 
     @ViewBuilder private var stats: some View {
@@ -102,7 +159,7 @@ struct ContentStudioView: View {
         let months = Dictionary(grouping: published.filter { $0.publishDate != nil }) {
             Calendar.current.dateInterval(of: .month, for: $0.publishDate!)!.start
         }
-        Section {
+        VStack(spacing: Theme.Space.m) {
             InfoRow(title: L.t("Опубликовано", "Нашршуда"), value: "\(published.count)")
             InfoRow(title: L.t("Просмотры", "Тамошо"), value: "\(published.reduce(0) { $0 + $1.views })")
             InfoRow(title: L.t("Охват", "Фарогирӣ"), value: "\(published.reduce(0) { $0 + $1.reach })")
@@ -111,8 +168,9 @@ struct ContentStudioView: View {
                 InfoRow(title: L.t("Лучшая публикация", "Беҳтарин нашр"), subtitle: best.title, value: "\(best.views)")
             }
         }
+        .tartibCard()
         if !months.isEmpty {
-            Section(L.t("Просмотры по месяцам", "Тамошо аз рӯйи моҳ")) {
+            TartibChart(title: L.t("Просмотры по месяцам", "Тамошо аз рӯйи моҳ")) {
                 Chart(months.keys.sorted().suffix(6), id: \.self) { month in
                     BarMark(x: .value("", month, unit: .month), y: .value("", months[month]!.reduce(0) { $0 + $1.views }))
                         .foregroundStyle(Theme.Palette.accent)

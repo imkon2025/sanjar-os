@@ -71,6 +71,7 @@ struct Editor<T: Item, Fields: View>: View {
         }
         // A swipe down would silently drop what was typed.
         .interactiveDismissDisabled()
+        .presentationBackground(Theme.Palette.background)
         .preferredColorScheme(.light)
     }
 }
@@ -81,6 +82,7 @@ extension AppModel {
             || all.stages.contains { $0.id == id } || all.interactions.contains { $0.id == id }
             || all.contents.contains { $0.id == id } || all.ideas.contains { $0.id == id }
             || all.money.contains { $0.id == id } || all.events.contains { $0.id == id }
+            || all.habits?.contains { $0.id == id } == true
     }
 
     func discardAttachments(of ownerId: String) {
