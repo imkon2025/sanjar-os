@@ -14,7 +14,8 @@ final class AppUITests: XCTestCase {
     // MARK: Helpers
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "missing \(element)", file: file, line: line)
+        if !element.waitForExistence(timeout: 5) { reveal(element) }
+        XCTAssertTrue(element.exists, "missing \(element)", file: file, line: line)
         // Rows below the fold exist only after scrolling.
         var swipes = 0
         while !element.isHittable && swipes < 5 {
@@ -54,6 +55,8 @@ final class AppUITests: XCTestCase {
     private func tab(_ name: String) { tap(app.tabBars.buttons[name]) }
 
     private func open(_ section: String) {
+        tab("Главная")
+        // A tab keeps its pushed screen; tapping the selected tab again returns to its root.
         tab("Главная")
         let link = button(section)
         reveal(link)
@@ -202,6 +205,7 @@ final class AppUITests: XCTestCase {
             back()
         }
         open("Настройки")
+        shot("settings")
         tap(button("Резервные копии"))
         see("Забытый пароль восстановить нельзя")
         back()

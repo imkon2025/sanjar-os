@@ -1,9 +1,11 @@
 name: iOS build
 on:
   push:
+    branches-ignore: [ci-screenshots]
   workflow_dispatch:
 permissions:
-  contents: read
+  # write is needed only to publish simulator screenshots to their own branch
+  contents: write
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -31,6 +33,16 @@ jobs:
           name: screenshots
           path: /tmp/sanjar-shots
           if-no-files-found: ignore
+      - name: Publish screenshots to the ci-screenshots branch
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/sanjar-shots 2>/dev/null || exit 0
+          git init -q -b ci-screenshots
+          git add ./*.png
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" ci-screenshots
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

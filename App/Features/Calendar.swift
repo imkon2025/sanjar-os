@@ -144,26 +144,36 @@ struct CalendarView: View {
                 Spacer()
                 Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 32) }
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: Theme.Space.xs) {
-                ForEach(weekdays, id: \.self) { Text($0).font(.caption).foregroundStyle(Theme.Palette.textSecondary) }
-                ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(height: 40) }
-                ForEach(1...count, id: \.self) { number in
-                    let date = calendar.date(byAdding: .day, value: number - 1, to: start)!
-                    let isSelected = calendar.isDate(date, inSameDayAs: selected)
-                    Button { selected = date } label: {
-                        VStack(spacing: 2) {
-                            Text("\(number)")
-                                .monospacedDigit()
-                                .foregroundStyle(calendar.isDateInToday(date) ? Theme.Palette.accentText : Theme.Palette.textPrimary)
-                            Circle().fill(busy.contains(date) ? Theme.Palette.accent : .clear).frame(width: 4, height: 4)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(isSelected ? Theme.Palette.hairline : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+            HStack(spacing: 0) {
+                ForEach(weekdays, id: \.self) { Text($0).font(.caption).foregroundStyle(Theme.Palette.textSecondary).frame(maxWidth: .infinity) }
+            }
+            // One list with one id per cell: blanks before the first day, then the days.
+            LazyVGrid(columns: columns, spacing: Theme.Space.xs) {
+                ForEach(0..<(offset + count), id: \.self) { cell in
+                    if cell < offset {
+                        Color.clear.frame(height: 40)
+                    } else {
+                        dayCell(calendar.date(byAdding: .day, value: cell - offset, to: start)!, busy: busy)
                     }
                 }
             }
         }
         .buttonStyle(.borderless)
+    }
+
+    private func dayCell(_ date: Date, busy: Set<Date>) -> some View {
+        Button { selected = date } label: {
+            VStack(spacing: 2) {
+                Text("\(calendar.component(.day, from: date))")
+                    .monospacedDigit()
+                    .foregroundStyle(calendar.isDateInToday(date) ? Theme.Palette.accentText : Theme.Palette.textPrimary)
+                Circle().fill(busy.contains(date) ? Theme.Palette.accent : .clear).frame(width: 4, height: 4)
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(calendar.isDate(date, inSameDayAs: selected) ? Theme.Palette.hairline : .clear,
+                        in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+        }
     }
 
     private func shift(_ months: Int) {
