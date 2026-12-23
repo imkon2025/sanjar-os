@@ -35,7 +35,7 @@ struct CaptureView: View {
                         note.category = .personal
                         idea = note
                     }
-                    tile(L.t("Голосовая запись", "Сабти овоз"), "mic.fill", "captureVoice") {
+                    tile(L.t("Голос", "Овоз"), "mic.fill", "captureVoice") {
                         var note = Idea()
                         note.title = L.t("Голосовая заметка ", "Ёддошти овозӣ ") + L.date(Date(), time: true)
                         idea = note

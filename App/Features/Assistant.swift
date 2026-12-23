@@ -157,6 +157,7 @@ struct AssistantView: View {
                     .accessibilityIdentifier("send")
             }
             .padding(Theme.Space.m)
+            .background(.ultraThinMaterial)
         }
     }
 

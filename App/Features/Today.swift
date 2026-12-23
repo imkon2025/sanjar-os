@@ -135,6 +135,8 @@ struct TodayView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        // Without a navigation bar the text would scroll under the clock.
+        .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(.ultraThinMaterial) }
         // Again on every return to the app and on a language change.
         .task(id: "\(language) \(scenePhase == .active)") {
             guard scenePhase == .active else { return }
