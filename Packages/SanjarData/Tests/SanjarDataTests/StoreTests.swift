@@ -100,5 +100,12 @@ final class StoreTests: XCTestCase {
         let raw = try Data(contentsOf: directory.appendingPathComponent("files/x"))
         XCTAssertNil(raw.range(of: Data("secret".utf8)))
         XCTAssertEqual(try vault.read("x"), Data("secret".utf8))
+
+        var kept = Attachment(), gone = Attachment()
+        kept.id = "x"
+        gone.id = "purged"
+        var data = Dataset()
+        data.attachments = [kept, gone]
+        XCTAssertEqual(vault.withoutMissingFiles(data).attachments.map(\.id), ["x"])
     }
 }

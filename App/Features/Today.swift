@@ -21,7 +21,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: Theme.Space.m) {
                     Text(([name, now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(L.locale))].filter { !$0.isEmpty }).joined(separator: ", "))
                         .foregroundStyle(Theme.Palette.textSecondary)
-                    Text(plan.isEmpty ? L.t("План пуст", "Нақша холист") : L.t("\(done) из \(plan.count) задач", "\(done) аз \(plan.count) вазифа"))
+                    Text(plan.isEmpty ? L.t("План пуст", "Нақша холист") : L.t("\(done) из \(plan.count) \(plan.count % 10 == 1 && plan.count % 100 != 11 ? "задачи" : "задач")", "\(done) аз \(plan.count) вазифа"))
                         .font(.largeTitle.weight(.medium))
                         .monospacedDigit()
                         .foregroundStyle(Theme.Palette.textPrimary)

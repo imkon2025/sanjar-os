@@ -27,5 +27,14 @@ public struct Vault {
 
     public func read(_ id: String) throws -> Data { try open(Data(contentsOf: url(id))) }
 
+    public func contains(_ id: String) -> Bool { FileManager.default.fileExists(atPath: url(id).path) }
+
+    /// Drops attachment rows whose file no longer exists (purged after a snapshot was taken).
+    public func withoutMissingFiles(_ data: Dataset) -> Dataset {
+        var result = data
+        result.attachments = data.attachments.filter { contains($0.id) }
+        return result
+    }
+
     public func delete(_ id: String) { try? FileManager.default.removeItem(at: url(id)) }
 }

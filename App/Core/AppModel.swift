@@ -74,6 +74,10 @@ final class AppModel: ObservableObject {
             for name in try FileManager.default.contentsOfDirectory(atPath: root.path) where name.hasPrefix(EncryptedDatabase.fileName) || name == "Files" {
                 try FileManager.default.moveItem(at: root.appendingPathComponent(name), to: aside.appendingPathComponent(name))
             }
+            // Old snapshots must not be rotated out by the new, empty database.
+            for url in snapshots where url.lastPathComponent.hasPrefix("day-") {
+                try FileManager.default.moveItem(at: url, to: snapshotDirectory.appendingPathComponent("kept-" + url.lastPathComponent))
+            }
             open()
         } catch { report(error) }
     }
@@ -154,7 +158,8 @@ final class AppModel: ObservableObject {
 
     private func payload() throws -> BackupArchive.Payload {
         guard let store, let vault else { throw CocoaError(.fileNoSuchFile) }
-        let data = try store.load()
+        // A file that is gone cannot be backed up; a file that exists but cannot be read is an error.
+        let data = vault.withoutMissingFiles(try store.load())
         var files: [String: Data] = [:]
         for file in data.attachments { files[file.id] = try vault.read(file.id) }
         return BackupArchive.Payload(data: data, files: files)
@@ -208,7 +213,7 @@ final class AppModel: ObservableObject {
         write { store in
             let rows = try JSONDecoder().decode(Dataset.self, from: vault.open(Data(contentsOf: url)))
             try writeSnapshot(name: "before-restore")
-            try store.replaceAll(with: rows)
+            try store.replaceAll(with: vault.withoutMissingFiles(rows))
         }
     }
 

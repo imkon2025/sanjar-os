@@ -61,7 +61,7 @@ struct BackupView: View {
                 ForEach(model.snapshots, id: \.self) { url in
                     Button(url.lastPathComponent == "before-restore"
                            ? L.t("Перед последним восстановлением", "Пеш аз барқароркунии охирин")
-                           : String(url.lastPathComponent.dropFirst(4))) { snapshot = url }
+                           : url.lastPathComponent.replacingOccurrences(of: "kept-", with: "").replacingOccurrences(of: "day-", with: "")) { snapshot = url }
                 }
             }
         }
