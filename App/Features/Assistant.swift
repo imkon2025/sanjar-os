@@ -77,60 +77,9 @@ enum Assistant {
     }
 }
 
-private struct Message: Identifiable {
-    let id = UUID()
-    let question: String
-    var reply: Reply
-}
-
+/// The assistant is not offered yet. The rules above stay for when it returns.
 struct AssistantView: View {
-    @EnvironmentObject private var model: AppModel
-    @State private var input = ""
-    @State private var messages: [Message] = []
-    @State private var thinking = false
-
     var body: some View {
-        let ai = LocalAI.current()
-        ScreenList(title: L.t("Ассистент", "Ёрдамчӣ")) {
-            if ai.unavailableReason == nil {
-                EmptyRow(text: L.t("Локальная модель готова. Данные не покидают iPhone.", "Модели маҳаллӣ омода аст. Маълумот аз iPhone берун намеравад."))
-            }
-
-            ForEach(messages.reversed()) { message in
-                Section(message.question) {
-                    Text(message.reply.text).textSelection(.enabled)
-                    if let task = message.reply.proposal {
-                        Button(L.t("Создать задачу", "Сохтани вазифа")) {
-                            model.save(task)
-                            if let i = messages.firstIndex(where: { $0.id == message.id }) {
-                                messages[i].reply = Reply(text: L.t("Задача создана.", "Вазифа сохта шуд."))
-                            }
-                        }
-                        .accessibilityIdentifier("confirmProposal")
-                    }
-                    HitRows(hits: message.reply.hits)
-                }
-            }
-        }
-        .overlay {
-            if ai.unavailableReason != nil && messages.isEmpty { inDevelopment }
-        }
-        .safeAreaInset(edge: .bottom) {
-            HStack(spacing: Theme.Space.s) {
-                TextField(L.t("Спросите или «добавь задачу …»", "Пурсед ё «вазифа илова кун …»"), text: $input)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit { ask(input) }
-                    .accessibilityIdentifier("question")
-                Button { ask(input) } label: { Image(systemName: "arrow.up.circle.fill").font(.title) }
-                    .disabled(!filled(input) || thinking)
-                    .accessibilityIdentifier("send")
-            }
-            .padding(Theme.Space.m)
-            .background(Theme.Palette.surface)
-        }
-    }
-
-    private var inDevelopment: some View {
         VStack(spacing: Theme.Space.l) {
             Image(systemName: "wrench.and.screwdriver")
                 .font(.system(size: 56))
@@ -142,42 +91,7 @@ struct AssistantView: View {
         }
         .multilineTextAlignment(.center)
         .padding(Theme.Space.xl)
-        .allowsHitTesting(false)
-    }
-
-    private func ask(_ question: String) {
-        guard filled(question), !thinking else { return }
-        input = ""
-        if let reply = Assistant.rules(question, data: model.data) {
-            messages.append(Message(question: question, reply: reply))
-            return
-        }
-        // No rule matched: look the words up, then let the local model phrase an answer if there is one.
-        var hits: [SearchHit] = []
-        var seen = Set<String>()
-        for word in Assistant.keywords(question) {
-            for hit in SearchHit.find(String(word.prefix(max(4, word.count - 2))), in: model.data) where seen.insert(hit.id).inserted {
-                hits.append(hit)
-            }
-        }
-        var found = hits.isEmpty ? L.t("Ничего не найдено.", "Чизе ёфт нашуд.") : L.t("Вот что нашлось:", "Ин ёфт шуд:")
-        if LocalAI.current().unavailableReason != nil {
-            found = L.t("Свободные ответы пока в разработке. ", "Ҷавобҳои озод ҳоло дар коркарданд. ") + found
-        }
-        messages.append(Message(question: question, reply: Reply(text: found, hits: hits)))
-
-        let ai = LocalAI.current()
-        guard ai.unavailableReason == nil else { return }
-        let id = messages[messages.count - 1].id
-        thinking = true
-        Task {
-            defer { thinking = false }
-            do {
-                let text = try await ai.answer(question, context: Assistant.context(for: hits))
-                if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].reply.text = text }
-            } catch {
-                model.errorMessage = L.t("Модель не смогла ответить.", "Модел ҷавоб дода натавонист.")
-            }
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.Palette.background)
     }
 }

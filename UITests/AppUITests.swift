@@ -208,13 +208,8 @@ final class AppUITests: XCTestCase {
 
         tab("AI")
         see("AI-помощник в разработке")
-        type("добавь задачу Купить штатив", into: app.textFields["question"])
-        tap(button("send"))
-        tap(button("confirmProposal"))
-        see("Задача создана.")
+        XCTAssertFalse(app.textFields["question"].exists)
         shot("assistant")
-        tab("Главная")
-        see("Купить штатив")
     }
 
     func testLanguageAndEveryScreen() {
