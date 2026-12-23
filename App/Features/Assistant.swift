@@ -92,24 +92,8 @@ struct AssistantView: View {
     var body: some View {
         let ai = LocalAI.current()
         ScreenList(title: L.t("Ассистент", "Ёрдамчӣ")) {
-            Section {
-                if ai.unavailableReason != nil {
-                    VStack(alignment: .leading, spacing: Theme.Space.s) {
-                        Label(L.t("AI-помощник в разработке", "Ёрдамчии AI дар коркард аст"), systemImage: "wrench.and.screwdriver")
-                            .font(.headline)
-                        Text(L.t("Свободные вопросы пока не работают. Готовые команды ниже и поиск работают.",
-                                 "Саволҳои озод ҳоло кор намекунанд. Фармонҳои тайёри поён ва ҷустуҷӯ кор мекунанд."))
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.Palette.textSecondary)
-                    }
-                } else {
-                    EmptyRow(text: L.t("Локальная модель готова. Данные не покидают iPhone.", "Модели маҳаллӣ омода аст. Маълумот аз iPhone берун намеравад."))
-                }
-                quick(L.t("Что сегодня?", "Имрӯз чӣ кор дорам?"))
-                quick(L.t("Что просрочено?", "Чӣ таъхир ёфт?"))
-                quick(L.t("Расходы за месяц", "Хароҷоти ин моҳ"))
-                quick(L.t("Как идут проекты?", "Лоиҳаҳо чӣ хеланд?"))
-                quick(L.t("Отчёт за неделю", "Ҳисоботи ҳафта"))
+            if ai.unavailableReason == nil {
+                EmptyRow(text: L.t("Локальная модель готова. Данные не покидают iPhone.", "Модели маҳаллӣ омода аст. Маълумот аз iPhone берун намеравад."))
             }
 
             ForEach(messages.reversed()) { message in
@@ -128,6 +112,9 @@ struct AssistantView: View {
                 }
             }
         }
+        .overlay {
+            if ai.unavailableReason != nil && messages.isEmpty { inDevelopment }
+        }
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: Theme.Space.s) {
                 TextField(L.t("Спросите или «добавь задачу …»", "Пурсед ё «вазифа илова кун …»"), text: $input)
@@ -143,8 +130,19 @@ struct AssistantView: View {
         }
     }
 
-    private func quick(_ text: String) -> some View {
-        Button(text) { ask(text) }
+    private var inDevelopment: some View {
+        VStack(spacing: Theme.Space.l) {
+            Image(systemName: "wrench.and.screwdriver")
+                .font(.system(size: 56))
+                .foregroundStyle(Theme.Palette.accentText)
+                .accessibilityHidden(true)
+            Text(L.t("AI-помощник в разработке", "Ёрдамчии AI дар коркард аст"))
+                .font(.largeTitle.weight(.medium))
+                .foregroundStyle(Theme.Palette.textPrimary)
+        }
+        .multilineTextAlignment(.center)
+        .padding(Theme.Space.xl)
+        .allowsHitTesting(false)
     }
 
     private func ask(_ question: String) {
