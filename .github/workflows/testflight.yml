@@ -1,0 +1,38 @@
+# Signed upload to TestFlight. Needs an Apple Developer Program membership and four repository secrets,
+# see docs/INSTALL.md. Not yet run: there is no account to run it with.
+name: TestFlight
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive and upload
+        run: |
+          test -n "$TEAM_ID" && test -n "$KEY_ID" && test -n "$ISSUER_ID" && test -n "$KEY_P8" || { echo "Secrets are missing, see docs/INSTALL.md"; exit 1; }
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID")
+          xcodebuild -project SanjarOS.xcodeproj -scheme SanjarOS -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/SanjarOS.xcarchive "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive
+          cat > build/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/SanjarOS.xcarchive -exportOptionsPlist build/export.plist -exportPath build/export "${AUTH[@]}"
+          rm "$KEY"

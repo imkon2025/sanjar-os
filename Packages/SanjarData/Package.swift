@@ -20,5 +20,6 @@ let package = Package(
             "SanjarData",
             .product(name: "GRDB", package: "GRDB.swift"),
         ]),
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

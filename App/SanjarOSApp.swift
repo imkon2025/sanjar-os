@@ -2,22 +2,60 @@ import SwiftUI
 
 @main
 struct SanjarOSApp: App {
+    @Environment(\.scenePhase) private var phase
+    @StateObject private var model = AppModel()
+    @StateObject private var lock = AppLock()
+    @State private var cover = PrivacyCover()
+    /// Screens are not built until the first successful unlock.
+    @State private var entered = false
+    /// Ask for Face ID once per return to the app, so that cancelling does not loop.
+    @State private var promptPending = true
+
     var body: some Scene {
         WindowGroup {
-            content.preferredColorScheme(.dark)
+            content
+                .environmentObject(model)
+                .preferredColorScheme(.dark)
+                .tint(Theme.Palette.accent)
+                .onChange(of: lock.isLocked, initial: true) { _, locked in
+                    if !locked {
+                        entered = true
+                        cover.hide()
+                        model.open()
+                    }
+                }
+                .onChange(of: phase, initial: true) { _, phase in
+                    switch phase {
+                    case .background:
+                        lock.lock()
+                        promptPending = true
+                        model.clearPreviews()
+                        cover.show(lock)
+                    case .inactive:
+                        if entered { cover.show(lock) }
+                    case .active:
+                        if !lock.isLocked {
+                            cover.hide()
+                        } else if promptPending {
+                            promptPending = false
+                            Task { await lock.unlock() }
+                        }
+                    @unknown default:
+                        break
+                    }
+                }
         }
     }
 
     @ViewBuilder private var content: some View {
-        #if DEBUG
-        // Lets the CI screenshot the design system: launch with `-screen catalog`.
-        if UserDefaults.standard.string(forKey: "screen") == "catalog" {
-            NavigationStack { CatalogView() }
+        if !entered {
+            LockView(lock: lock)
         } else {
-            RootView()
+            switch model.phase {
+            case .loading: ProgressView()
+            case .ready: RootView()
+            case .failed(let reason): FailureView(reason: reason)
+            }
         }
-        #else
-        RootView()
-        #endif
     }
 }

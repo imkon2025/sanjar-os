@@ -1,5 +1,7 @@
 name: iOS build
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -8,39 +10,33 @@ concurrency:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Test encrypted database
+      - name: Data layer tests
         run: swift test --package-path Packages/SanjarData
       - name: Generate Xcode project
         run: |
           command -v xcodegen || brew install xcodegen
           xcodegen generate
-      - name: Build for simulator
+      - name: UI tests in the simulator
         run: |
-          xcodebuild -project SanjarOS.xcodeproj -scheme SanjarOS -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build
-      - name: Screenshots
-        run: |
-          APP=build/sim/Build/Products/Debug-iphonesimulator/SanjarOS.app
-          test -d "$APP/tg.lproj" && test -d "$APP/ru.lproj"
           UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")][-1])')
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$APP"
-          mkdir screenshots
-          for lang in tg ru; do
-            for screen in home catalog; do
-              xcrun simctl launch --terminate-running-process "$UDID" tj.sanjar.os -language $lang -screen $screen
-              sleep 8
-              xcrun simctl io "$UDID" screenshot screenshots/$screen-$lang.png
-            done
-          done
+          xcodebuild test -project SanjarOS.xcodeproj -scheme SanjarOS -destination "id=$UDID" \
+            -derivedDataPath build/sim -resultBundlePath build/tests.xcresult
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: screenshots
-          path: screenshots
-          if-no-files-found: error
+          path: /tmp/sanjar-shots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: build/tests.xcresult
+          if-no-files-found: ignore
       - name: Build unsigned IPA
         run: |
           xcodebuild -project SanjarOS.xcodeproj -scheme SanjarOS -configuration Release \
