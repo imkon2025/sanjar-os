@@ -72,7 +72,15 @@ struct DayCell: View {
                 Circle().fill(busy.contains(calendar.startOfDay(for: date)) ? (chosen ? .white : Theme.Palette.accent) : .clear).frame(width: 4, height: 4)
             }
             .frame(maxWidth: .infinity, minHeight: 40)
-            .background(chosen ? Theme.Palette.accent : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+            .background(chosen ? Theme.Palette.accent : calendar.isDateInToday(date) ? Theme.Palette.lightBlue : .clear,
+                        in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+            .overlay(alignment: .topTrailing) {
+                if calendar.isDateInToday(date) {
+                    Image(systemName: "snowflake").font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(chosen ? .white : Theme.Palette.accent).padding(2)
+                        .accessibilityHidden(true)
+                }
+            }
         }
     }
 }

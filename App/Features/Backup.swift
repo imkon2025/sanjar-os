@@ -184,7 +184,7 @@ struct TrashView: View {
 
     var body: some View {
         ScreenList(title: L.t("Корзина", "Сабад")) {
-            if trash.isEmpty { EmptyRow(text: L.t("Корзина пуста", "Сабад холист")) }
+            if trash.isEmpty { TartibEmptyState(art: "ArtTrash", title: L.t("Корзина пуста", "Сабад холист")) }
             ForEach(trash) { row in
                 HStack {
                     InfoRow(title: row.title, subtitle: L.date(row.date, time: true))

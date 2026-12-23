@@ -105,7 +105,7 @@ struct IdeasView: View {
                 + IdeaCategory.allCases.map { (Filter.category($0), $0.label) }, selection: $filter)
             if ideas.isEmpty {
                 TartibEmptyState(art: "ArtIdea", title: L.t("Идей нет", "Идея нест"),
-                                 message: L.t("Большое начинается с маленькой мысли.", "Корҳои калон аз фикри хурд оғоз мешаванд."),
+                                 message: L.t("Даже зимой идеи не должны замерзать.", "Ҳатто дар зимистон идеяҳо набояд ях банданд."),
                                  action: L.t("Добавить идею", "Илова кардани идея")) { editing = Idea() }
             }
             ForEach(ideas) { item in

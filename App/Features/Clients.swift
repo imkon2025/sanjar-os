@@ -59,7 +59,8 @@ struct ClientsView: View {
                 Chips(options: [(ClientStatus?.none, L.t("Все", "Ҳама"))] + ClientStatus.allCases.map { (ClientStatus?.some($0), $0.label) }, selection: $status)
             }
             if clients.isEmpty {
-                TartibEmptyState(symbol: "person.2", title: L.t("Клиентов нет", "Муштарӣ нест"),
+                TartibEmptyState(art: "ArtClients", title: L.t("Клиентов нет", "Муштарӣ нест"),
+                                 message: L.t("Тёплое знакомство начинается с первой записи.", "Шиносоии гарм аз сабти аввал оғоз мешавад."),
                                  action: L.t("Добавить клиента", "Илова кардани муштарӣ")) { client = Client() }
             }
             ForEach(clients) { item in

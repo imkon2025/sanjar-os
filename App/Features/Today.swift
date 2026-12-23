@@ -63,7 +63,10 @@ struct TodayView: View {
                     Text(L.t("Просрочено: \(overdue)", "Таъхирёфта: \(overdue)"))
                         .font(.subheadline.weight(.medium)).foregroundStyle(Theme.Palette.dangerText)
                 }
-                if plan.isEmpty { EmptyRow(text: L.t("Добавьте задачу на сегодня", "Барои имрӯз вазифа илова кунед")) }
+                if plan.isEmpty {
+                    TartibEmptyState(art: "ArtTasks", title: L.t("Сегодня пока нет задач", "Ҳоло барои имрӯз вазифа нест"),
+                                     message: L.t("Отличный повод начать!", "Вақти хуб барои оғоз!"))
+                }
                 ForEach(plan) { item in TaskRow(task: item) { task = item } }
                 Button {
                     var new = TaskItem()
@@ -161,6 +164,8 @@ struct TodayView: View {
                     Text(L.appName).font(.title3.weight(.bold))
                     Text(L.slogan).font(.caption).foregroundStyle(Theme.Palette.textSecondary)
                 }
+                .padding(.leading, 52)
+                .overlay(alignment: .leading) { Image("Logo").resizable().frame(width: 44, height: 44).accessibilityHidden(true) }
                 Spacer()
                 NavigationLink(destination: ProfileView()) { Avatar(photo: profile.photo, size: 44) }
                     .accessibilityLabel(L.t("Профиль", "Профил"))

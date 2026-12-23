@@ -78,12 +78,12 @@ final class AppUITests: XCTestCase {
         app.launch()
         type("Санҷарбек Баротов", into: app.textFields["profileName"])
         tap(button("register"))
-        see("Санҷарбек Баротов")
+        see("Санҷарбек")
 
         app.terminate()
         app.launchArguments.append("-keep")
         app.launch()
-        see("Санҷарбек Баротов")
+        see("Санҷарбек")
         XCTAssertFalse(app.buttons["register"].exists)
         open("Профиль")
         XCTAssertTrue(app.images["QR"].waitForExistence(timeout: 5))
@@ -213,7 +213,7 @@ final class AppUITests: XCTestCase {
         save()
         see("Reel о курсах")
 
-        tab("Календарь")
+        open("Календарь")
         tap(button("add"))
         type("Съёмка в студии", into: app.textFields["title"])
         save()
@@ -298,6 +298,17 @@ final class AppUITests: XCTestCase {
         shot("home-tg")
         tab("Лоиҳаҳо")
         see("Лоиҳа нест")
+    }
+
+    func testSnowAfterAbsenceCanBeCleared() {
+        app.terminate()
+        app.launchEnvironment["absent"] = "5"
+        app.launch()
+        XCTAssertTrue(app.buttons["clearSnow"].waitForExistence(timeout: 5))
+        shot("snowed")
+        tap(button("clearSnow"))
+        XCTAssertTrue(app.buttons["clearSnow"].waitForNonExistence(timeout: 5))
+        shot("after-snow")
     }
 
     /// Screens with data, for looking at the design.

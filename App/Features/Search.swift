@@ -103,7 +103,7 @@ struct SearchView: View {
         let hits = SearchHit.find(query, in: model.data)
         ScreenList(title: L.t("Поиск", "Ҷустуҷӯ")) {
             TextField(L.t("Что найти", "Чиро ёбем"), text: $query).accessibilityIdentifier("searchField")
-            if filled(query) && hits.isEmpty { EmptyRow(text: L.t("Ничего не найдено", "Чизе ёфт нашуд")) }
+            if filled(query) && hits.isEmpty { TartibEmptyState(art: "ArtSearch", title: L.t("Ничего не найдено", "Чизе ёфт нашуд")) }
             HitRows(hits: hits)
         }
     }

@@ -6,9 +6,7 @@ struct LockView: View {
 
     var body: some View {
         VStack(spacing: Theme.Space.xl) {
-            Image(systemName: "lock")
-                .font(.largeTitle)
-                .foregroundStyle(Theme.Palette.textSecondary)
+            Image("Logo").resizable().scaledToFit().frame(width: 104, height: 104).accessibilityHidden(true)
             VStack(spacing: Theme.Space.s) {
                 Text(L.appName)
                     .font(.title2.weight(.medium))

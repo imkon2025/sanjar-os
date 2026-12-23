@@ -8,6 +8,8 @@ struct RootView: View {
     @AppStorage("language") private var language = "tg"
     @State private var selection = Tab.today
     @State private var adding = false
+    @ObservedObject private var winter = Winter.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         // TartibTabBar: the system bar, with the middle item opening quick add instead of a screen.
@@ -25,7 +27,13 @@ struct RootView: View {
             tab(.finance, L.t("Финансы", "Молия"), "dollarsign.circle.fill") { FinanceView() }
             tab(.me, L.t("Я", "Ман"), "person.fill") { MeView() }
         }
+        .overlay { WinterFront() }
+        .overlay { if winter.blanket { SnowBlanket().transition(.opacity) } }
+        .background(TouchSpy())
         .sheet(isPresented: $adding) { CaptureView() }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { winter.appeared() }
+        }
         // All texts are read when a view is built, so a new language rebuilds the tree.
         .id(language)
         .environment(\.locale, L.locale)

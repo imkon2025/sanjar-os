@@ -109,7 +109,8 @@ struct ProjectsView: View {
             if showTasks {
                 Chips(options: [(true, L.t("Открытые", "Кушода")), (false, L.t("Все", "Ҳама"))], selection: $openOnly)
                 if tasks.isEmpty {
-                    TartibEmptyState(symbol: "checkmark.circle", title: L.t("Задач нет", "Вазифа нест"))
+                    TartibEmptyState(art: "ArtTasks", title: L.t("Задач нет", "Вазифа нест"),
+                                     message: L.t("Сегодня пока нет задач. Отличный повод начать!", "Ҳоло вазифа нест. Вақти хуб барои оғоз!"))
                 } else {
                     VStack(spacing: Theme.Space.m) {
                         ForEach(tasks) { item in TaskRow(task: item) { task = item } }
@@ -120,8 +121,8 @@ struct ProjectsView: View {
                 Chips(options: [(Filter.all, L.t("Все", "Ҳама")), (.active, L.t("Активные", "Фаъол")),
                                 (.completed, L.t("Завершённые", "Анҷомёфта")), (.archived, L.t("Архив", "Бойгонӣ"))], selection: $filter)
                 if projects.isEmpty {
-                    TartibEmptyState(symbol: "folder", title: L.t("Проектов нет", "Лоиҳа нест"),
-                                     message: L.t("Проект объединяет задачи, этапы, бюджет и файлы.", "Лоиҳа вазифаҳо, марҳилаҳо, буҷет ва файлҳоро якҷо мекунад."),
+                    TartibEmptyState(art: "ArtProject", title: L.t("Проектов нет", "Лоиҳа нест"),
+                                     message: L.t("Пока здесь тихо. Создадим первый проект?", "Ҳоло ин ҷо ором аст. Лоиҳаи аввалинро месозем?"),
                                      action: L.t("Новый проект", "Лоиҳаи нав")) { project = Project() }
                 }
                 ForEach(projects) { item in

@@ -55,8 +55,12 @@ struct HabitsView: View {
                             Button {
                                 var copy = habit
                                 copy.toggle(on: Date())
-                                if copy.isDone(on: Date()) { Haptic.success() }
                                 model.save(copy)
+                                if copy.isDone(on: Date()) {
+                                    Haptic.success()
+                                    let left = (model.data.habits ?? []).contains { !$0.isDone(on: Date()) }
+                                    Winter.shared.celebrate(dayFinished: !left)
+                                }
                             } label: {
                                 Image(systemName: habit.isDone(on: now) ? "checkmark.circle.fill" : "circle")
                                     .font(.title2)

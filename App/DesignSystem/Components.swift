@@ -8,8 +8,10 @@ extension View {
     func tartibCard(padding: CGFloat = Theme.Space.l) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.Palette.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-            .shadow(color: Color(hex: 0x315CEB).opacity(0.08), radius: 16, y: 8)
+            .background(Theme.Palette.card.opacity(0.88), in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).strokeBorder(.white, lineWidth: 1))
+            .shadow(color: Color(hex: 0x315CEB).opacity(0.10), radius: 16, y: 8)
+            .snowCap()
     }
 
     /// TartibSheet: every sheet opens on the same background.
@@ -32,7 +34,7 @@ struct TartibScreen<Content: View>: View {
                 .padding(.bottom, Theme.Space.xxl)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(Theme.wash.ignoresSafeArea())
+        .background { WinterSky() }
         .navigationTitle(title)
     }
 }
@@ -231,7 +233,18 @@ struct TartibEmptyState: View {
     var body: some View {
         VStack(spacing: Theme.Space.m) {
             if art.isEmpty { TartibIcon(symbol: symbol, size: 64) }
-            else { Image(art).resizable().scaledToFit().frame(height: 128).accessibilityHidden(true) }
+            else {
+                ZStack(alignment: .bottom) {
+                    Image(art).resizable().scaledToFit().frame(height: 128).padding(.bottom, Theme.Space.s)
+                    Ellipse().fill(.white).frame(width: 184, height: 28)
+                        .shadow(color: Color(hex: 0x5C7FD6).opacity(0.3), radius: 6, y: 3)
+                    Ellipse().fill(.white).frame(width: 72, height: 30).offset(x: -54, y: -6)
+                    Ellipse().fill(.white).frame(width: 56, height: 22).offset(x: 60, y: -4)
+                }
+                .overlay(alignment: .topTrailing) { Image(systemName: "snowflake").foregroundStyle(Theme.Palette.softBlue) }
+                .overlay(alignment: .leading) { Image(systemName: "snowflake").font(.caption).foregroundStyle(Theme.Palette.softBlue).offset(x: -18, y: -18) }
+                .accessibilityHidden(true)
+            }
             Text(title).font(.title3.weight(.semibold)).foregroundStyle(Theme.Palette.textPrimary)
             if !message.isEmpty { Text(message).font(.subheadline).foregroundStyle(Theme.Palette.textSecondary) }
             if !action.isEmpty {
@@ -280,7 +293,7 @@ struct ScreenList<Content: View>: View {
                 .listRowSeparatorTint(Theme.Palette.hairline)
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.wash.ignoresSafeArea())
+        .background { WinterSky() }
         .navigationTitle(title)
     }
 }

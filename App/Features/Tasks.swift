@@ -44,8 +44,13 @@ struct TaskRow: View {
     var body: some View {
         HStack(spacing: Theme.Space.m) {
             Button {
-                if task.status != .completed { Haptic.success() }
+                let completing = task.status != .completed
                 model.toggleDone(task)
+                if completing {
+                    Haptic.success()
+                    let left = Logic.dayPlan(model.data.tasks, now: Date()).contains { $0.status.isOpen }
+                    Winter.shared.celebrate(dayFinished: !left)
+                }
             } label: {
                 Image(systemName: task.status == .completed ? "checkmark.circle.fill" : "circle")
                     .font(.title3)

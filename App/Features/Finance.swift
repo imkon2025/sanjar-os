@@ -128,7 +128,10 @@ struct FinanceView: View {
             VStack(alignment: .leading, spacing: Theme.Space.m) {
                 TartibHeader(title: L.t("Операции", "Амалиётҳо"))
                 TartibSearchBar(query: $query, prompt: L.t("Поиск операций", "Ҷустуҷӯи амалиётҳо"))
-                if records.isEmpty { EmptyRow(text: L.t("За этот период записей нет", "Дар ин давра сабт нест")) }
+                if records.isEmpty {
+                    TartibEmptyState(art: "ArtFinance", title: L.t("За этот период записей нет", "Дар ин давра сабт нест"),
+                                     message: L.t("Копилка отдыхает под снегом.", "Хазина зери барф дам мегирад."))
+                }
                 ForEach(records) { row($0) }
             }
             .tartibCard()

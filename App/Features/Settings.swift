@@ -8,6 +8,8 @@ struct SettingsView: View {
     @AppStorage("morningSummary") private var morningSummary = true
     @State private var lockEnabled = AppLock.enabled
     @State private var confirmErase = false
+    @AppStorage("winterEffects") private var effects = true
+    @AppStorage("winterWeather") private var weather = "auto"
 
     var body: some View {
         ScreenList(title: L.t("Настройки", "Танзимот")) {
@@ -20,6 +22,18 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 InfoRow(title: L.t("Оформление", "Намуди зоҳирӣ"), value: L.t("Светлое", "Равшан"))
             }
+
+            Section(L.t("Зима", "Зимистон")) {
+                Toggle(L.t("Погодные эффекты", "Эффектҳои обу ҳаво"), isOn: $effects)
+                if effects {
+                    Picker(L.t("Погода", "Обу ҳаво"), selection: $weather) {
+                        Text(L.t("Сама меняется", "Худкор")).tag("auto")
+                        ForEach(Weather.allCases, id: \.self) { Text($0.label).tag($0.rawValue) }
+                    }
+                }
+            }
+            .onChange(of: effects) { _, _ in Winter.shared.refresh() }
+            .onChange(of: weather) { _, _ in Winter.shared.refresh() }
 
             Section(L.t("Безопасность", "Амният")) {
                 Toggle(L.t("Face ID или код-пароль", "Face ID ё рамзи телефон"), isOn: Binding(get: { lockEnabled }, set: setLock))
