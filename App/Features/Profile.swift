@@ -231,6 +231,6 @@ private struct ProfileEditor: View {
             }
         }
         .interactiveDismissDisabled()
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
     }
 }

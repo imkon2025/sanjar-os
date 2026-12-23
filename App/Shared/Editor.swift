@@ -71,7 +71,7 @@ struct Editor<T: Item, Fields: View>: View {
         }
         // A swipe down would silently drop what was typed.
         .interactiveDismissDisabled()
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
     }
 }
 

@@ -173,6 +173,13 @@ struct LicensesView: View {
                 THIS SOFTWARE IS PROVIDED BY ZETETIC LLC "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES ARE DISCLAIMED. IN NO EVENT SHALL ZETETIC LLC BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES.
                 """).font(.footnote)
             }
+            Section("Fluent Emoji (3D)") {
+                Text("""
+                MIT License. Copyright (c) Microsoft Corporation. The illustrations were recoloured.
+
+                Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+                """).font(.footnote)
+            }
             Section("GRDB.swift") {
                 Text("""
                 Copyright (C) 2015-2026 Gwendal Roué

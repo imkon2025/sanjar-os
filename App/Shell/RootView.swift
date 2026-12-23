@@ -2,17 +2,30 @@ import TartibData
 import SwiftUI
 
 struct RootView: View {
+    private enum Tab: Hashable { case today, projects, add, finance, me }
+
     @EnvironmentObject private var model: AppModel
     @AppStorage("language") private var language = "tg"
+    @State private var selection = Tab.today
+    @State private var adding = false
 
     var body: some View {
-        TabView {
-            tab(L.t("Главная", "Асосӣ"), "house") { TodayView() }
-            tab(L.t("Проекты", "Лоиҳаҳо"), "folder") { ProjectsView() }
-            tab(L.t("Добавить", "Илова"), "plus.circle") { CaptureView() }
-            tab(L.t("Календарь", "Тақвим"), "calendar") { CalendarView() }
-            tab("AI", "sparkle.magnifyingglass") { AssistantView() }
+        // TartibTabBar: the system bar, with the middle item opening quick add instead of a screen.
+        TabView(selection: Binding(get: { selection }, set: { new in
+            if new == .add {
+                Haptic.tap()
+                adding = true
+            } else {
+                selection = new
+            }
+        })) {
+            tab(.today, L.t("Сегодня", "Имрӯз"), "house.fill") { TodayView() }
+            tab(.projects, L.t("Проекты", "Лоиҳаҳо"), "folder.fill") { ProjectsView() }
+            tab(.add, L.t("Добавить", "Илова"), "plus.circle.fill") { Color.clear }
+            tab(.finance, L.t("Финансы", "Молия"), "dollarsign.circle.fill") { FinanceView() }
+            tab(.me, L.t("Я", "Ман"), "person.fill") { MeView() }
         }
+        .sheet(isPresented: $adding) { CaptureView() }
         // All texts are read when a view is built, so a new language rebuilds the tree.
         .id(language)
         .environment(\.locale, L.locale)
@@ -23,9 +36,10 @@ struct RootView: View {
         }
     }
 
-    private func tab<Content: View>(_ title: String, _ symbol: String, @ViewBuilder content: () -> Content) -> some View {
+    private func tab<Content: View>(_ tag: Tab, _ title: String, _ symbol: String, @ViewBuilder content: () -> Content) -> some View {
         NavigationStack { content() }
             .tabItem { Label(title, systemImage: symbol) }
+            .tag(tag)
     }
 }
 

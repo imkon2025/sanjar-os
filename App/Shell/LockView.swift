@@ -38,7 +38,7 @@ final class PrivacyCover {
               let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert + 1
-        window.overrideUserInterfaceStyle = .dark
+        window.overrideUserInterfaceStyle = .light
         window.rootViewController = UIHostingController(rootView: LockView(lock: lock))
         window.isHidden = false
         self.window = window

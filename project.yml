@@ -23,7 +23,7 @@ targets:
         UILaunchScreen:
           UIImageName: LaunchMark
           UIColorName: LaunchBackground
-        UIUserInterfaceStyle: Dark
+        UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocalNetworkUsageDescription: "Барои гузаронидани маълумот ба iPhone-и дигари шумо. Для передачи данных на другой ваш iPhone."
         NSBonjourServices: [_tartib-xfer._tcp, _tartib-xfer._udp]

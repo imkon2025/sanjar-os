@@ -3,21 +3,25 @@ import SwiftUI
 /// Every colour, space and radius in the app comes from here.
 enum Theme {
     enum Palette {
-        static let background = Color(hex: 0x090B10)
-        static let surface = Color(hex: 0x11151D)
-        static let card = Color(hex: 0x171D27)
-        static let hairline = Color(hex: 0xF5F7FA).opacity(0.08)
-        static let textPrimary = Color(hex: 0xF5F7FA)
-        static let textSecondary = Color(hex: 0x929BAA)
-        /// Icons, selection and the day ruler.
-        static let accent = Color(hex: 0x3478F6)
-        /// Accent used as small text.
-        static let accentText = Color(hex: 0x6B8FFF)
-        /// Filled buttons: darker than `accent` so the label reaches 4.5:1.
-        static let accentFill = Color(hex: 0x2A68DB)
-        static let success = Color(hex: 0x30C48D)
-        static let warning = Color(hex: 0xF5B84B)
-        static let danger = Color(hex: 0xF06A72)
+        static let background = Color(hex: 0xF4F7FF)
+        static let surface = Color(hex: 0xFFFFFF)
+        static let card = Color(hex: 0xFFFFFF)
+        static let hairline = Color(hex: 0x17213A).opacity(0.08)
+        static let textPrimary = Color(hex: 0x17213A)
+        /// Darkened from #77839E so that small text stays readable on white.
+        static let textSecondary = Color(hex: 0x66718C)
+        static let accent = Color(hex: 0x315CEB)
+        static let accentText = Color(hex: 0x315CEB)
+        static let accentFill = Color(hex: 0x315CEB)
+        static let softBlue = Color(hex: 0xAFC5FF)
+        static let lightBlue = Color(hex: 0xDCE6FF)
+        static let success = Color(hex: 0x35B987)
+        static let warning = Color(hex: 0xF2A64A)
+        static let danger = Color(hex: 0xEA626C)
+        /// Success, warning and danger as text on white.
+        static let successText = Color(hex: 0x1B7F5C)
+        static let warningText = Color(hex: 0x9A5B12)
+        static let dangerText = Color(hex: 0xC23843)
     }
 
     enum Space {
@@ -30,11 +34,16 @@ enum Theme {
     }
 
     enum Radius {
-        static let control: CGFloat = 10
-        static let card: CGFloat = 16
+        static let control: CGFloat = 14
+        static let card: CGFloat = 22
     }
 
-    static let press = Animation.easeOut(duration: 0.12)
+    static let press = Animation.easeOut(duration: 0.14)
+    /// The light falls from the top: the same wash behind every screen.
+    static let wash = LinearGradient(colors: [Color(hex: 0xE6EEFF), Palette.background, Palette.background],
+                                     startPoint: .top, endPoint: .bottom)
+    static let hero = LinearGradient(colors: [Color(hex: 0x4C7BF5), Color(hex: 0x2C51D6)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing)
 }
 
 extension Color {

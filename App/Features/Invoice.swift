@@ -166,7 +166,7 @@ struct InvoiceView: View {
                 invoice.note = savedNote
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
     }
 
     private func create() {

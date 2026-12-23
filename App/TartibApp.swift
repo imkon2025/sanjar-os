@@ -15,7 +15,7 @@ struct TartibApp: App {
         WindowGroup {
             content
                 .environmentObject(model)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
                 .tint(Theme.Palette.accent)
                 .onChange(of: lock.isLocked, initial: true) { _, locked in
                     if !locked {
