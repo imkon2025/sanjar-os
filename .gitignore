@@ -1,0 +1,11 @@
+*.xcodeproj
+Generated/
+build/
+.build/
+DerivedData/
+.DS_Store
+*.sqlite*
+*.sanjarbackup
+*.p8
+*.p12
+*.mobileprovision
