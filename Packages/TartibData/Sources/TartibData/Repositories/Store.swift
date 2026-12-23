@@ -13,7 +13,11 @@ public struct Dataset: Codable, Sendable {
     public var money: [Money] = []
     public var events: [Event] = []
     public var attachments: [Attachment] = []
+    /// Optional so that backups and snapshots made before profiles existed still decode.
+    public var profiles: [Profile]?
     public init() {}
+
+    public var profile: Profile? { profiles?.first }
 
     /// Rows that are not in the trash.
     public var live: Dataset {
@@ -28,12 +32,14 @@ public struct Dataset: Codable, Sendable {
         d.money = money.filter { $0.deletedAt == nil }
         d.events = events.filter { $0.deletedAt == nil }
         d.attachments = attachments.filter { $0.deletedAt == nil }
+        d.profiles = profiles
         return d
     }
 
     public var count: Int {
         clients.count + projects.count + stages.count + tasks.count + interactions.count
             + contents.count + ideas.count + money.count + events.count + attachments.count
+            + (profiles?.count ?? 0)
     }
 }
 
@@ -64,6 +70,7 @@ public final class Store {
             d.money = try Money.fetchAll(db)
             d.events = try Event.fetchAll(db)
             d.attachments = try Attachment.fetchAll(db)
+            d.profiles = try Profile.fetchAll(db)
             return d
         }
     }
@@ -122,6 +129,8 @@ public final class Store {
             try replace(data.money)
             try replace(data.events)
             try replace(data.attachments)
+            // Data from before profiles existed keeps the current one.
+            if let profiles = data.profiles { try replace(profiles) }
         }
     }
 }

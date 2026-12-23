@@ -4,7 +4,7 @@ import Foundation
 
 /// A password protected backup file: "SJBK1", salt, iteration count, AES-GCM sealed JSON.
 public enum BackupArchive {
-    public static let schemaVersion = 1
+    public static let schemaVersion = 2
     public static let minimumPasswordLength = 8
     static let magic = Data("SJBK1".utf8)
 

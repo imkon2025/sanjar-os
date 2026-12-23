@@ -73,6 +73,24 @@ final class AppUITests: XCTestCase {
 
     // MARK: Tests
 
+    func testRegistrationHappensOnce() {
+        app.terminate()
+        app.launchArguments.append("-registration")
+        app.launch()
+        type("Санҷарбек Баротов", into: app.textFields["profileName"])
+        tap(button("register"))
+        see("Санҷарбек Баротов")
+
+        app.terminate()
+        app.launchArguments.append("-keep")
+        app.launch()
+        see("Санҷарбек Баротов")
+        XCTAssertFalse(app.buttons["register"].exists)
+        open("Профиль")
+        XCTAssertTrue(app.images["QR"].waitForExistence(timeout: 5))
+        shot("profile")
+    }
+
     func testTaskLifecycleAndPersistence() {
         tap(button("addTask"))
         type("Позвонить клиенту", into: app.textFields["title"])

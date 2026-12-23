@@ -4,7 +4,6 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("language") private var language = "tg"
-    @AppStorage("name") private var name = ""
     @AppStorage("notifications") private var notifications = false
     @State private var lockEnabled = AppLock.enabled
     @State private var confirmErase = false
@@ -12,7 +11,7 @@ struct SettingsView: View {
     var body: some View {
         ScreenList(title: L.t("Настройки", "Танзимот")) {
             Section(L.t("Профиль", "Профил")) {
-                TextField(L.t("Ваше имя", "Номи шумо"), text: $name)
+                NavigationLink(L.t("Мой профиль", "Профили ман")) { ProfileView() }
                 Picker(L.t("Язык", "Забон"), selection: $language) {
                     Text("Тоҷикӣ").tag("tg")
                     Text("Русский").tag("ru")
@@ -127,6 +126,9 @@ struct AboutView: View {
                 """))
             }
             Section(L.t("Где находятся данные", "Маълумот дар куҷост")) {
+                Text(L.t("Все данные сохраняются в вашем телефоне. Создатель приложения не имеет к ним доступа.",
+                         "Ҳамаи маълумот дар телефони шумо сабт мешавад. Созандаи барнома ба маълумоти шумо дастрасӣ надорад."))
+                    .font(.headline)
                 Text(L.t("Только на вашем iPhone, в зашифрованной базе. TARTIB не отправляет их ни на какой сервер. В приложении нет аккаунта, рекламы и слежки.",
                          "Танҳо дар iPhone-и шумо, дар пойгоҳи рамзгузошташуда. TARTIB онро ба ягон сервер намефиристад, ҳисоб (аккаунт), реклама ва пайгирӣ надорад."))
             }

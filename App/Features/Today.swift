@@ -3,12 +3,12 @@ import SwiftUI
 
 struct TodayView: View {
     @EnvironmentObject private var model: AppModel
-    @AppStorage("name") private var name = ""
     @State private var task: TaskItem?
     @State private var event: Event?
 
     var body: some View {
         let now = Date()
+        let name = model.data.profile?.name ?? ""
         let plan = Logic.dayPlan(model.data.tasks, now: now)
         let done = plan.filter { $0.status == .completed }.count
         let overdue = plan.filter { Logic.isOverdue($0, now: now) }.count
@@ -60,6 +60,7 @@ struct TodayView: View {
             }
 
             Section(L.t("Разделы", "Бахшҳо")) {
+                link(L.t("Профиль", "Профил"), "person.crop.circle") { ProfileView() }
                 link(L.t("Клиенты", "Муштариён"), "person.2") { ClientsView() }
                 link(L.t("Контент", "Контент"), "film") { ContentStudioView() }
                 link(L.t("Идеи", "Идеяҳо"), "lightbulb") { IdeasView() }

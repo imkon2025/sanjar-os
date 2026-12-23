@@ -28,6 +28,16 @@ enum Schema {
             try table("event", text: ["title", "location", "notes", "kind", "projectId", "clientId"], integer: ["remind"], date: ["start", "end"])
             try table("attachment", text: ["ownerId", "name"], integer: ["size"])
         }
+        migrator.registerMigration("v2") { db in
+            try db.create(table: "profile") { t in
+                t.primaryKey("id", .text)
+                t.column("createdAt", .datetime).notNull()
+                t.column("updatedAt", .datetime).notNull()
+                t.column("deletedAt", .datetime)
+                for column in ["name", "job", "about", "phone", "telegram", "instagram", "email"] { t.column(column, .text) }
+                t.column("photo", .blob)
+            }
+        }
         return migrator
     }
 }

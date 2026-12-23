@@ -221,7 +221,9 @@ final class AppModel: ObservableObject {
 
     func eraseEverything() {
         write { store in
-            try store.replaceAll(with: Dataset())
+            var empty = Dataset()
+            empty.profiles = []
+            try store.replaceAll(with: empty)
             try? FileManager.default.removeItem(at: snapshotDirectory)
             for file in all.attachments { vault?.delete(file.id) }
         }

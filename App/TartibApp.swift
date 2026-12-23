@@ -47,13 +47,25 @@ struct TartibApp: App {
         }
     }
 
+    /// UI tests start on the home screen unless they test registration itself.
+    private var skipRegistration: Bool {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("-uitest") && !arguments.contains("-registration")
+        #else
+        return false
+        #endif
+    }
+
     @ViewBuilder private var content: some View {
         if !entered {
             LockView(lock: lock)
         } else {
             switch model.phase {
             case .loading: ProgressView()
-            case .ready: RootView()
+            case .ready:
+                if model.data.profile == nil && !skipRegistration { RegistrationView() }
+                else { RootView() }
             case .failed(let reason): FailureView(reason: reason)
             }
         }
