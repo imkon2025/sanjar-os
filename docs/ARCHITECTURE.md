@@ -1,55 +1,32 @@
 # Архитектура
 
-## Слои
+    Экраны (SwiftUI) → AppModel → Store → GRDB/SQLCipher и Vault (зашифрованные файлы)
 
-    View → ViewModel → Service → Repository → Database (GRDB + SQLCipher) и зашифрованные файлы
-
-- View не обращается к базе напрямую.
-- Repository — единственное место с SQL.
-- Сетевого кода в приложении нет. Внешние зависимости только GRDB и SQLCipher.
+`AppModel` держит данные в памяти и после каждой записи перечитывает их. Этого достаточно для личных объёмов; поиск выполняется в памяти, так как `LIKE` в SQLite не учитывает регистр кириллицы.
 
 ## Структура
 
     App/
-      SanjarOSApp.swift        точка входа
-      Shell/                   вкладки, список модулей, честные заглушки
-      DesignSystem/            цвета, отступы, компоненты, каталог
-      Services/                общие сервисы (сейчас только язык)
-      Features/<Модуль>/       Views/ и ViewModels/
-      Resources/               тексты ru и tg
-    Packages/SanjarData/
-      Sources/SanjarData/      Database/, Models/, Repositories/
-      Tests/
-    .github/workflows/ios.yml  сборка на macOS
-    project.yml                описание Xcode-проекта (XcodeGen)
+      SanjarOSApp.swift   запуск, блокировка
+      Core/               AppModel, ключ, Face ID, уведомления, AI, голос, тексты
+      Features/           экраны модулей
+      Shared/             формы и вложения
+      Shell/              вкладки, экран блокировки
+      DesignSystem/       цвета, отступы, компоненты
+    Packages/SanjarData/  модели, схема, Store, расчёты, CSV, резервные копии, тесты
+    UITests/              проверка приложения в симуляторе
 
-## Технологии
+## Данные
+- `Application Support/SanjarOS/SANJAR_OS.sqlite`, папка исключена из iCloud Backup.
+- Ключ 32 байта в Keychain `WhenUnlockedThisDeviceOnly`.
+- Вложения: AES-GCM с ключом, выведенным из ключа базы (HKDF).
+- Деньги: целые минимальные единицы.
+- Удаление — в корзину (`deletedAt`).
+- При запуске `quick_check`; раз в день зашифрованный снимок, хранятся 3.
+- Миграции только вперёд: выпущенную не менять, добавлять новую.
 
-| Задача | Решение |
-|---|---|
-| Интерфейс | SwiftUI, iOS 17+ |
-| База | SQLite через GRDB 7.12.1 |
-| Шифрование базы | SQLCipher 4.22.0 |
-| Шифрование файлов | CryptoKit (AES-GCM) |
-| Ключи | Keychain, только это устройство |
-| Вход | LocalAuthentication |
+## Копия `.sanjarbackup`
+`SJBK1`, соль, число итераций, затем AES-GCM(JSON со всеми записями и файлами). Ключ — PBKDF2-SHA256, 600 000 итераций. Проверяется до изменения данных; замена — одной транзакцией.
 
-SQLCipher подключён через управляемый форк `sqlcipher/GRDB.swift`. Официальный GRDB для Swift Package Manager требует форка с правкой `Package.swift`. На 23.12.2026 каталог `GRDB/` в теге `v7.12.1` этого форка совпадает с тем же тегом `groue/GRDB.swift`. При обновлении сравнивать заново.
-
-## Данные (этап 2)
-
-- Файл `SANJAR_OS.sqlite` в Application Support, исключён из iCloud Backup.
-- Ключ: 32 случайных байта, Keychain `ThisDeviceOnly`, доступ по Face ID или коду устройства.
-- Каждая запись: `id` (UUID), `createdAt`, `updatedAt`, `deletedAt` (корзина).
-- Деньги: целое число в минимальных единицах и код валюты (TJS, USD, RUB, EUR).
-- Миграции только вперёд. Перед миграцией — копия базы.
-- Связи: Client → Project → Task / ContentItem / Transaction; Idea → Task или Project; Task → CalendarEvent; Client → Transaction.
-- Вложения: зашифрованные файлы, в базе только ссылки.
-
-## Резервная копия (этап 2)
-
-Один файл `.sanjarbackup`: база, вложения, манифест с версией схемы и контрольными суммами. Защищён паролем пользователя, так как ключ устройства не покидает iPhone. Восстановление: проверка во временной папке, затем замена с сохранением прежней базы для отката.
-
-## AI (этап 5)
-
-`LocalAIService` — протокол с реализациями «модель недоступна», Apple Foundation Models и при необходимости открытая модель. Поиск, статистика и план дня работают без AI. Изменения данных — только после подтверждения.
+## SQLCipher
+Управляемый форк `sqlcipher/GRDB.swift` 7.12.1 и `SQLCipher.swift` 4.22.0. На 23.12.2026 каталог `GRDB/` форка совпадал с `groue/GRDB.swift` в том же теге.

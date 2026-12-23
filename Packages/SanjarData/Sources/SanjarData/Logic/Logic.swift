@@ -21,6 +21,7 @@ public enum Amount {
 
 public struct Totals: Equatable, Sendable {
     public var income = 0, expense = 0, owedToMe = 0, iOwe = 0
+    public init() {}
     public var profit: Int { income - expense }
 }
 
