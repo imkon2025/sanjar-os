@@ -1,10 +1,10 @@
 name: iOS build
 on:
   push:
-    branches-ignore: [ci-screenshots]
+    branches-ignore: [ci-screenshots, ci-ipa]
   workflow_dispatch:
 permissions:
-  # write is needed only to publish simulator screenshots to their own branch
+  # write is needed only to publish screenshots and the unsigned IPA to their own branches
   contents: write
 concurrency:
   group: ios-${{ github.ref }}
@@ -56,6 +56,15 @@ jobs:
           mkdir Payload
           cp -R build/device/Build/Products/Release-iphoneos/SanjarOS.app Payload/
           zip -qry SanjarOS-unsigned.ipa Payload
+      - name: Publish the unsigned IPA to the ci-ipa branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir ipa && cp SanjarOS-unsigned.ipa ipa/ && cd ipa
+          git init -q -b ci-ipa
+          git add SanjarOS-unsigned.ipa
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "IPA of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" ci-ipa
       - uses: actions/upload-artifact@v4
         with:
           name: SanjarOS-unsigned
