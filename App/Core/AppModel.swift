@@ -41,7 +41,8 @@ final class AppModel: ObservableObject {
             // The key never leaves this iPhone, so an iCloud copy of the database would be unreadable.
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
-            try root.setResourceValues(values)
+            var folder = root
+            try folder.setResourceValues(values)
 
             let key: Data
             if let existing = try KeyStore.load() {
