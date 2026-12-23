@@ -6,6 +6,7 @@ struct TodayView: View {
     @State private var task: TaskItem?
     @State private var event: Event?
     @State private var news = ""
+    @AppStorage("lastBackup") private var lastBackup = 0.0
     @AppStorage("closedNews") private var closedNews = ""
     @AppStorage("language") private var language = "tg"
     @Environment(\.scenePhase) private var scenePhase
@@ -21,6 +22,15 @@ struct TodayView: View {
         let active = model.data.projects.filter { $0.status == .active }.count
 
         ScreenList(title: L.t("Сегодня", "Имрӯз")) {
+            if Logic.backupDue(last: lastBackup > 0 ? Date(timeIntervalSince1970: lastBackup) : nil, firstRecord: model.data.firstRecord, now: now) {
+                Section {
+                    NavigationLink(destination: BackupView()) {
+                        InfoRow(title: L.t("Сделайте резервную копию", "Нусхаи эҳтиётӣ созед"),
+                                subtitle: L.t("Прошла неделя без копии. Без неё данные не вернуть.", "Як ҳафта нусха сохта нашуд. Бе он маълумотро барқарор карда намешавад."))
+                    }
+                }
+            }
+
             if !news.isEmpty && news != closedNews {
                 Section(L.t("Новости", "Навигарӣ")) {
                     Text(news)
@@ -82,7 +92,9 @@ struct TodayView: View {
         }
         // Again on every return to the app and on a language change.
         .task(id: "\(language) \(scenePhase == .active)") {
-            if scenePhase == .active { news = await News.fetch(language: language) }
+            guard scenePhase == .active else { return }
+            Notifications.reschedule(model.data)
+            news = await News.fetch(language: language)
         }
         .sheet(item: $task) { TaskEditor(task: $0) }
         .sheet(item: $event) { EventEditor(event: $0) }

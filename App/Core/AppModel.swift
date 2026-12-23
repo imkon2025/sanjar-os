@@ -152,6 +152,19 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// A clear file to hand to the share sheet. Removed with the previews.
+    func temporaryFile(_ content: Data, name: String) -> URL? {
+        do {
+            try FileManager.default.createDirectory(at: previewDirectory, withIntermediateDirectories: true)
+            let url = previewDirectory.appendingPathComponent(name.replacingOccurrences(of: "/", with: "-"))
+            try content.write(to: url, options: [.atomic, .completeFileProtection])
+            return url
+        } catch {
+            report(error)
+            return nil
+        }
+    }
+
     func clearPreviews() { try? FileManager.default.removeItem(at: previewDirectory) }
 
     // MARK: Backup

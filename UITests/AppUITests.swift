@@ -91,6 +91,20 @@ final class AppUITests: XCTestCase {
         shot("profile")
     }
 
+    func testInvoiceBecomesAPDF() {
+        open("Клиенты")
+        tap(button("add"))
+        type("Алишер", into: app.textFields["title"])
+        save()
+        tap(button("Алишер"))
+        tap(button("invoice"))
+        type("Монтаж", into: app.textFields["lineTitle"])
+        type("250", into: app.textFields["amount"])
+        tap(button("createInvoice"))
+        XCTAssertTrue(app.buttons["shareInvoice"].waitForExistence(timeout: 5))
+        shot("invoice")
+    }
+
     func testNewsCanBeClosed() {
         app.terminate()
         app.launchEnvironment["news"] = "Санҷиши паём"

@@ -58,6 +58,7 @@ struct ClientDetail: View {
     @State private var note: Interaction?
     @State private var money: Money?
     @State private var event: Event?
+    @State private var invoicing = false
 
     var body: some View {
         if let client = model.data.clients.first(where: { $0.id == id }) {
@@ -120,6 +121,11 @@ struct ClientDetail: View {
                 }
             }
 
+            Section {
+                Button(L.t("Выставить счёт (PDF)", "Ҳисоб-фактура (PDF)")) { invoicing = true }
+                    .accessibilityIdentifier("invoice")
+            }
+
             Section(L.t("Встречи", "Вохӯриҳо")) {
                 ForEach(meetings) { item in Button { event = item } label: { InfoRow(title: item.title, subtitle: L.date(item.start, time: true)) } }
                 Button(L.t("Запланировать встречу", "Ба нақша гирифтани вохӯрӣ")) {
@@ -136,6 +142,7 @@ struct ClientDetail: View {
             Button(L.t("Изменить", "Таҳрир")) { editing = client }.accessibilityIdentifier("edit")
         }
         .sheet(item: $editing) { ClientEditor(client: $0) }
+        .sheet(isPresented: $invoicing) { InvoiceView(client: client) }
         .sheet(item: $money) { MoneyEditor(money: $0) }
         .sheet(item: $event) { EventEditor(event: $0) }
         .sheet(item: $note) { item in

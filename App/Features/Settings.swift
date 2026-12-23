@@ -5,6 +5,7 @@ struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("language") private var language = "tg"
     @AppStorage("notifications") private var notifications = false
+    @AppStorage("morningSummary") private var morningSummary = true
     @State private var lockEnabled = AppLock.enabled
     @State private var confirmErase = false
 
@@ -29,6 +30,10 @@ struct SettingsView: View {
 
             Section(L.t("Уведомления", "Огоҳиномаҳо")) {
                 Toggle(L.t("Сроки и напоминания", "Мӯҳлатҳо ва ёдраскуниҳо"), isOn: Binding(get: { notifications }, set: setNotifications))
+                if notifications {
+                    Toggle(L.t("Сводка на утро, в 8:00", "Хулосаи субҳ, соати 8:00"), isOn: $morningSummary)
+                        .onChange(of: morningSummary) { _, _ in Notifications.reschedule(model.data) }
+                }
             }
 
             Section(L.t("Данные", "Маълумот")) {

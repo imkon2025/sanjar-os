@@ -65,6 +65,26 @@ public enum Logic {
         }
     }
 
+    /// True when a week has passed since the last backup, or since the first record if there is none yet.
+    public static func backupDue(last: Date?, firstRecord: Date?, now: Date) -> Bool {
+        guard let since = last ?? firstRecord else { return false }
+        return now.timeIntervalSince(since) >= 7 * 86_400
+    }
+
+    public struct DaySummary: Equatable, Sendable {
+        /// Open tasks of the day, the overdue ones included.
+        public var tasks = 0, overdue = 0, events = 0
+        public var firstEvent: Date?
+        public var isEmpty: Bool { tasks == 0 && events == 0 }
+    }
+
+    public static func summary(tasks: [TaskItem], events: [Event], on day: Date, calendar: Calendar = .current) -> DaySummary {
+        let plan = dayPlan(tasks, now: day, calendar: calendar).filter { $0.status.isOpen }
+        let today = events.filter { $0.deletedAt == nil && calendar.isDate($0.start, inSameDayAs: day) }
+        return DaySummary(tasks: plan.count, overdue: plan.filter { isOverdue($0, now: day, calendar: calendar) }.count,
+                          events: today.count, firstEvent: today.map(\.start).min())
+    }
+
     /// Share of done work: tasks and stages together.
     public static func progress(of projectId: String, in data: Dataset) -> Double {
         let tasks = data.tasks.filter { $0.projectId == projectId && $0.deletedAt == nil && $0.status != .cancelled }

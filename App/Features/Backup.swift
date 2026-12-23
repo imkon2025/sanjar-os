@@ -68,6 +68,7 @@ struct BackupView: View {
         .fileExporter(isPresented: $exporting, document: document, contentType: .data, defaultFilename: fileName) { result in
             if case .success = result {
                 lastBackup = Date().timeIntervalSince1970
+                Notifications.reschedule(model.data)
                 password = ""
                 repeated = ""
                 status = L.t("Копия сохранена.", "Нусха сабт шуд.")

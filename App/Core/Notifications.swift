@@ -5,6 +5,7 @@ import UserNotifications
 /// Local notifications only. The queue is rebuilt from the data after every change.
 enum Notifications {
     static var enabled: Bool { UserDefaults.standard.bool(forKey: "notifications") }
+    static var morningSummary: Bool { UserDefaults.standard.object(forKey: "morningSummary") as? Bool ?? true }
 
     static func request() async -> Bool {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
@@ -32,6 +33,34 @@ enum Notifications {
         }
         for event in data.events where event.remind {
             planned.append((event.id, event.start.addingTimeInterval(-900), event.title, L.t("Через 15 минут", "Пас аз 15 дақиқа")))
+        }
+
+        // Counts only, no titles: this is readable on the lock screen.
+        // A week ahead, rebuilt every time the app is opened.
+        if morningSummary {
+            for offset in 0..<7 {
+                guard let day = calendar.date(byAdding: .day, value: offset, to: Date()),
+                      let time = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: day) else { continue }
+                let s = Logic.summary(tasks: data.tasks, events: data.events, on: time)
+                guard !s.isEmpty else { continue }
+                var parts: [String] = []
+                if s.tasks > 0 { parts.append(L.t("задач: \(s.tasks)", "вазифа: \(s.tasks)")) }
+                if s.overdue > 0 { parts.append(L.t("из них просрочено: \(s.overdue)", "аз онҳо таъхирёфта: \(s.overdue)")) }
+                if s.events > 0 {
+                    let first = s.firstEvent.map { $0.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(L.locale)) } ?? ""
+                    parts.append(L.t("событий: \(s.events), первое в \(first)", "чорабинӣ: \(s.events), аввалин соати \(first)"))
+                }
+                planned.append(("summary-\(offset)", time, L.t("Ваш день", "Рӯзи шумо"), parts.joined(separator: ", ")))
+            }
+        }
+
+        let lastBackup = UserDefaults.standard.double(forKey: "lastBackup")
+        if let since = lastBackup > 0 ? Date(timeIntervalSince1970: lastBackup) : data.firstRecord {
+            // A week after the last copy, or tomorrow if that has already passed.
+            let due = max(since.addingTimeInterval(7 * 86_400), calendar.date(byAdding: .day, value: 1, to: Date()) ?? Date())
+            planned.append(("backup", calendar.date(bySettingHour: 10, minute: 0, second: 0, of: due) ?? due,
+                            L.t("Сделайте резервную копию", "Нусхаи эҳтиётӣ созед"),
+                            L.t("Прошла неделя без копии", "Як ҳафта нусха сохта нашудааст")))
         }
 
         // iOS keeps at most 64 pending notifications.

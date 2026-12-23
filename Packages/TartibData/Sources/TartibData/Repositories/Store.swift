@@ -19,6 +19,12 @@ public struct Dataset: Codable, Sendable {
 
     public var profile: Profile? { profiles?.first }
 
+    /// When the oldest record that still exists was made.
+    public var firstRecord: Date? {
+        (tasks.map(\.createdAt) + projects.map(\.createdAt) + clients.map(\.createdAt) + contents.map(\.createdAt)
+            + ideas.map(\.createdAt) + money.map(\.createdAt) + events.map(\.createdAt)).min()
+    }
+
     /// Rows that are not in the trash.
     public var live: Dataset {
         var d = Dataset()
