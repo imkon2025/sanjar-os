@@ -207,6 +207,7 @@ final class AppUITests: XCTestCase {
         tap(button("Отмена"))
 
         tab("AI")
+        see("AI-помощник в разработке")
         type("добавь задачу Купить штатив", into: app.textFields["question"])
         tap(button("send"))
         tap(button("confirmProposal"))
@@ -228,6 +229,10 @@ final class AppUITests: XCTestCase {
         app.swipeDown()
         app.swipeDown()
         app.swipeDown()
+        tap(button("Получить с другого телефона"))
+        XCTAssertTrue(app.staticTexts["transferCode"].waitForExistence(timeout: 5))
+        shot("receive")
+        back()
         tap(button("Резервные копии"))
         see("Забытый пароль восстановить нельзя")
         back()

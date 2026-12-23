@@ -25,6 +25,8 @@ targets:
           UIColorName: LaunchBackground
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocalNetworkUsageDescription: "Барои гузаронидани маълумот ба iPhone-и дигари шумо. Для передачи данных на другой ваш iPhone."
+        NSBonjourServices: [_tartib-xfer._tcp, _tartib-xfer._udp]
         NSFaceIDUsageDescription: "Барои ҳифзи маълумоти шумо. Для защиты ваших данных."
         NSMicrophoneUsageDescription: "Барои сабти ёддошти овозӣ. Для записи голосовых заметок."
         NSSpeechRecognitionUsageDescription: "Барои табдили овоз ба матн дар худи iPhone. Для распознавания речи на самом iPhone."

@@ -76,6 +76,7 @@ struct RegistrationView: View {
     @AppStorage("language") private var language = "tg"
     @State private var profile = Profile()
     @State private var restoring = false
+    @State private var receiving = false
 
     var body: some View {
         NavigationStack {
@@ -94,6 +95,7 @@ struct RegistrationView: View {
                     }
                     ProfileFields(profile: $profile)
                     Section {
+                        Button(L.t("Получить данные с другого телефона", "Гирифтани маълумот аз телефони дигар")) { receiving = true }
                         Button(L.t("У меня есть резервная копия", "Ман нусхаи эҳтиётӣ дорам")) { restoring = true }
                     }
                 }
@@ -121,6 +123,11 @@ struct RegistrationView: View {
         .sheet(isPresented: $restoring) {
             NavigationStack {
                 BackupView().toolbar { Button(L.t("Закрыть", "Пӯшидан")) { restoring = false } }
+            }
+        }
+        .sheet(isPresented: $receiving) {
+            NavigationStack {
+                ReceiveDataView().toolbar { Button(L.t("Закрыть", "Пӯшидан")) { receiving = false } }
             }
         }
         // The name typed in the settings of an earlier version is not asked twice.

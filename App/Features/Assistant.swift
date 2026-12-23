@@ -93,8 +93,15 @@ struct AssistantView: View {
         let ai = LocalAI.current()
         ScreenList(title: L.t("Ассистент", "Ёрдамчӣ")) {
             Section {
-                if let reason = ai.unavailableReason {
-                    EmptyRow(text: reason + " " + L.t("Команды и поиск ниже работают без модели.", "Фармонҳо ва ҷустуҷӯи поён бе модел кор мекунанд."))
+                if ai.unavailableReason != nil {
+                    VStack(alignment: .leading, spacing: Theme.Space.s) {
+                        Label(L.t("AI-помощник в разработке", "Ёрдамчии AI дар коркард аст"), systemImage: "wrench.and.screwdriver")
+                            .font(.headline)
+                        Text(L.t("Свободные вопросы пока не работают. Готовые команды ниже и поиск работают.",
+                                 "Саволҳои озод ҳоло кор намекунанд. Фармонҳои тайёри поён ва ҷустуҷӯ кор мекунанд."))
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.Palette.textSecondary)
+                    }
                 } else {
                     EmptyRow(text: L.t("Локальная модель готова. Данные не покидают iPhone.", "Модели маҳаллӣ омода аст. Маълумот аз iPhone берун намеравад."))
                 }
@@ -155,7 +162,10 @@ struct AssistantView: View {
                 hits.append(hit)
             }
         }
-        let found = hits.isEmpty ? L.t("Ничего не найдено.", "Чизе ёфт нашуд.") : L.t("Вот что нашлось:", "Ин ёфт шуд:")
+        var found = hits.isEmpty ? L.t("Ничего не найдено.", "Чизе ёфт нашуд.") : L.t("Вот что нашлось:", "Ин ёфт шуд:")
+        if LocalAI.current().unavailableReason != nil {
+            found = L.t("Свободные ответы пока в разработке. ", "Ҷавобҳои озод ҳоло дар коркарданд. ") + found
+        }
         messages.append(Message(question: question, reply: Reply(text: found, hits: hits)))
 
         let ai = LocalAI.current()

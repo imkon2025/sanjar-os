@@ -33,6 +33,8 @@ struct SettingsView: View {
 
             Section(L.t("Данные", "Маълумот")) {
                 NavigationLink(L.t("Резервные копии", "Нусхаҳои эҳтиётӣ")) { BackupView() }
+                NavigationLink(L.t("Передать на новый телефон", "Гузаронидан ба телефони нав")) { SendDataView() }
+                NavigationLink(L.t("Получить с другого телефона", "Гирифтан аз телефони дигар")) { ReceiveDataView() }
                 NavigationLink(L.t("Корзина", "Сабад")) { TrashView() }
                 InfoRow(title: L.t("Занято на телефоне", "Ҷойи ишғолшуда"),
                         value: ByteCountFormatter.string(fromByteCount: Int64(model.storageSize), countStyle: .file))
@@ -138,6 +140,8 @@ struct AboutView: View {
                 InfoRow(title: L.t("Микрофон", "Микрофон"), subtitle: L.t("Только во время записи голоса.", "Танҳо ҳангоми сабти овоз."))
                 InfoRow(title: L.t("Распознавание речи", "Шинохти нутқ"), subtitle: L.t("Только на самом iPhone.", "Танҳо дар худи iPhone."))
                 InfoRow(title: L.t("Уведомления", "Огоҳиномаҳо"), subtitle: L.t("Если вы сами их включите.", "Агар худатон фаъол кунед."))
+                InfoRow(title: L.t("Локальная сеть", "Шабакаи маҳаллӣ"), subtitle: L.t("Только для передачи на ваш другой телефон, с вашего согласия.",
+                                                                              "Танҳо барои гузаронидан ба телефони дигари шумо, бо розигии шумо."))
                 InfoRow(title: L.t("Фото и файлы", "Аксҳо ва файлҳо"), subtitle: L.t("Только те, что вы выбираете.", "Танҳо онҳое, ки интихоб мекунед."))
             }
             Section(L.t("Внимание", "Диққат")) {
