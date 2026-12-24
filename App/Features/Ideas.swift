@@ -122,11 +122,14 @@ struct IdeasView: View {
                         model.save(copy)
                     } label: {
                         Image(systemName: item.favorite == true ? "star.fill" : "star")
+                            .symbolEffect(.bounce, value: item.favorite == true)
+                            .contentTransition(.symbolEffect(.replace))
                             .font(.title3)
                             .foregroundStyle(item.favorite == true ? Theme.Palette.warning : Theme.Palette.softBlue)
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(L.t("Избранное", "Интихобшуда"))
+                    .buttonStyle(PressStyle())
                     .accessibilityIdentifier("favorite-\(item.title)")
                 }
                 .tartibCard()

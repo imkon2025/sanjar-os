@@ -44,6 +44,7 @@ struct CaptureView: View {
                 Button(L.t("Закрыть", "Пӯшидан")) { dismiss() }
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .accessibilityIdentifier("closeCapture")
+                    .buttonStyle(LinkStyle())
             }
             .padding(Theme.Space.xl)
         }

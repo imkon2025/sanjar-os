@@ -108,7 +108,7 @@ struct AssistantView: View {
         TartibScreen(title: L.t("Ассистент", "Ёрдамчӣ")) {
             if messages.isEmpty {
                 VStack(spacing: Theme.Space.m) {
-                    Image("ArtAssistant").resizable().scaledToFit().frame(height: 160).accessibilityHidden(true)
+                    Sticker(name: "ArtAssistant", height: 160)
                     Text(L.t("Чем помочь?", "Чӣ гуна кӯмак карда метавонам?"))
                         .font(.title2.weight(.semibold)).multilineTextAlignment(.center)
                     Text(ai.unavailableReason == nil
@@ -126,6 +126,7 @@ struct AssistantView: View {
                 quick(L.t("Отчёт за неделю", "Ҳисоботи ҳафта"), "doc.text.fill")
             } else {
                 Button(L.t("Новый разговор", "Суҳбати нав")) { messages = [] }.font(.subheadline)
+                    .buttonStyle(LinkStyle())
             }
 
             ForEach(messages.reversed()) { message in
@@ -155,6 +156,7 @@ struct AssistantView: View {
                     .disabled(!filled(input) || thinking)
                     .accessibilityLabel(L.t("Отправить", "Фиристодан"))
                     .accessibilityIdentifier("send")
+                    .buttonStyle(PressStyle())
             }
             .padding(Theme.Space.m)
             .background(.ultraThinMaterial)

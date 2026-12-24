@@ -78,6 +78,7 @@ struct TodayView: View {
                         .frame(minHeight: 32)
                 }
                 .accessibilityIdentifier("addTask")
+                .buttonStyle(LinkStyle())
             }
             .tartibCard()
 
@@ -121,7 +122,7 @@ struct TodayView: View {
                         Text(L.t("Одна задача и таймер", "Як вазифа ва вақтсанҷ")).font(.subheadline)
                     }
                     Spacer()
-                    Image("ArtFocus").resizable().scaledToFit().frame(height: 72).accessibilityHidden(true)
+                    Sticker(name: "ArtFocus", height: 72, pokes: false)
                 }
                 .foregroundStyle(Theme.Palette.textPrimary)
                 .tartibCard()
@@ -167,7 +168,7 @@ struct TodayView: View {
                     Text(L.slogan).font(.caption).foregroundStyle(Theme.Palette.textSecondary)
                 }
                 .padding(.leading, 52)
-                .overlay(alignment: .leading) { Image("Logo").resizable().frame(width: 44, height: 44).accessibilityHidden(true) }
+                .overlay(alignment: .leading) { Sticker(name: "Logo", height: 44) }
                 Spacer()
                 NavigationLink(destination: ProfileView()) { Avatar(photo: profile.photo, size: 44) }
                     .accessibilityLabel(L.t("Профиль", "Профил"))
@@ -180,7 +181,7 @@ struct TodayView: View {
                         .foregroundStyle(Theme.Palette.textSecondary)
                 }
                 Spacer(minLength: 0)
-                Image("ArtRibbon").resizable().scaledToFit().frame(width: 128, height: 128).accessibilityHidden(true)
+                Sticker(name: "ArtRibbon", height: 128).frame(width: 128)
             }
             VStack(alignment: .leading, spacing: Theme.Space.s) {
                 Text(total == 0 ? L.t("План пуст", "Нақша холист") : L.t("\(done) из \(total) \(total % 10 == 1 && total % 100 != 11 ? "задачи" : "задач")", "\(done) аз \(total) вазифа"))

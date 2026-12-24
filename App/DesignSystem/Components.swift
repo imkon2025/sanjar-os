@@ -50,7 +50,7 @@ struct TartibHeader: View {
             Text(title).font(.headline).foregroundStyle(Theme.Palette.textPrimary)
             Spacer()
             if !action.isEmpty {
-                Button(action, action: perform).font(.subheadline)
+                Button(action, action: perform).font(.subheadline).buttonStyle(LinkStyle())
             }
         }
     }
@@ -69,18 +69,8 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(Theme.hero, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .opacity(isEnabled ? 1 : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(Theme.press, value: configuration.isPressed)
-    }
-}
-
-/// Cards and tiles that open something shrink a little when pressed.
-struct PressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(Theme.press, value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(Motion.bounce, value: configuration.isPressed)
     }
 }
 
@@ -161,9 +151,12 @@ struct TartibIcon: View {
     let symbol: String
     var color = Theme.Palette.accent
     var size: CGFloat = 40
+    @State private var appeared = false
 
     var body: some View {
         Image(systemName: symbol)
+            .symbolEffect(.bounce, value: appeared)
+            .onAppear { appeared = true }
             .font(.system(size: size * 0.42, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: size, height: size)
@@ -235,7 +228,7 @@ struct TartibEmptyState: View {
             if art.isEmpty { TartibIcon(symbol: symbol, size: 64) }
             else {
                 ZStack(alignment: .bottom) {
-                    Image(art).resizable().scaledToFit().frame(height: 128).padding(.bottom, Theme.Space.s)
+                    Sticker(name: art, height: 128).padding(.bottom, Theme.Space.s)
                     Ellipse().fill(.white).frame(width: 184, height: 28)
                         .shadow(color: Color(hex: 0x5C7FD6).opacity(0.3), radius: 6, y: 3)
                     Ellipse().fill(.white).frame(width: 72, height: 30).offset(x: -54, y: -6)

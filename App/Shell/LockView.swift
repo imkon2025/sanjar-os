@@ -6,7 +6,7 @@ struct LockView: View {
 
     var body: some View {
         VStack(spacing: Theme.Space.xl) {
-            Image("Logo").resizable().scaledToFit().frame(width: 104, height: 104).accessibilityHidden(true)
+            Sticker(name: "Logo", height: 104)
             VStack(spacing: Theme.Space.s) {
                 Text(L.appName)
                     .font(.title2.weight(.medium))

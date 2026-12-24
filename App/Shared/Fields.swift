@@ -108,8 +108,15 @@ func filled(_ text: String) -> Bool {
 struct AddButton: View {
     let action: () -> Void
 
+    @State private var taps = 0
+
     var body: some View {
-        Button(action: action) { Image(systemName: "plus") }
+        Button {
+            taps += 1
+            action()
+        } label: {
+            Image(systemName: "plus").symbolEffect(.bounce, value: taps)
+        }
             .accessibilityLabel(L.t("Добавить", "Илова кардан"))
             .accessibilityIdentifier("add")
     }

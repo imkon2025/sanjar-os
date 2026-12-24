@@ -60,7 +60,7 @@ struct ContentStudioView: View {
                         Text(L.t("Reels, сценарий, Stories, пост", "Reels, сенария, Stories, пост")).font(.subheadline)
                     }
                     Spacer()
-                    Image("ArtContent").resizable().scaledToFit().frame(height: 72).accessibilityHidden(true)
+                    Sticker(name: "ArtContent", height: 72, pokes: false)
                 }
                 .foregroundStyle(.white)
                 .padding(Theme.Space.l)
@@ -131,6 +131,7 @@ struct ContentStudioView: View {
             if item.status != .published {
                 Button { advance(item) } label: { Image(systemName: "arrow.right.circle.fill").font(.title2) }
                     .accessibilityLabel(L.t("Дальше", "Қадами оянда"))
+                    .buttonStyle(PressStyle())
             }
         }
         .tartibCard(padding: Theme.Space.m)

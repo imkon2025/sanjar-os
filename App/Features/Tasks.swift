@@ -55,7 +55,10 @@ struct TaskRow: View {
                 Image(systemName: task.status == .completed ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
                     .foregroundStyle(task.status == .completed ? Theme.Palette.accent : Theme.Palette.softBlue)
+                    .symbolEffect(.bounce, value: task.status == .completed)
+                    .contentTransition(.symbolEffect(.replace))
             }
+            .buttonStyle(PressStyle())
             .accessibilityLabel(L.t("Выполнено", "Иҷро шуд"))
             .accessibilityIdentifier("done-\(task.title)")
             Button(action: edit) {

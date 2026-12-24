@@ -14,7 +14,7 @@ struct FocusView: View {
         let task = tasks.first { $0.id == taskId } ?? tasks.first
 
         VStack(spacing: Theme.Space.xl) {
-            Image("ArtFocus").resizable().scaledToFit().frame(height: 112).accessibilityHidden(true)
+            Sticker(name: "ArtFocus", height: 112)
             if let task {
                 if started == nil {
                     Picker(L.t("Задача", "Вазифа"), selection: Binding(get: { task.id }, set: { taskId = $0 })) {
@@ -53,6 +53,7 @@ struct FocusView: View {
                                  message: L.t("Добавьте задачу в план дня.", "Ба нақшаи рӯз вазифа илова кунед."))
             }
             Button(L.t("Закрыть", "Пӯшидан")) { dismiss() }.foregroundStyle(Theme.Palette.textSecondary)
+                .buttonStyle(PressStyle())
         }
         .padding(Theme.Space.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

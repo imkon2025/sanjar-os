@@ -63,12 +63,15 @@ struct HabitsView: View {
                                 }
                             } label: {
                                 Image(systemName: habit.isDone(on: now) ? "checkmark.circle.fill" : "circle")
+                                    .symbolEffect(.bounce, value: habit.isDone(on: now))
+                                    .contentTransition(.symbolEffect(.replace))
                                     .font(.title2)
                                     .foregroundStyle(habit.isDone(on: now) ? Theme.Palette.success : Theme.Palette.softBlue)
                                     .frame(width: 32, height: 44)
                             }
                             .accessibilityLabel(L.t("Выполнено", "Иҷро шуд"))
                             .accessibilityIdentifier("habit-\(habit.title)")
+                            .buttonStyle(PressStyle())
                             Button { editing = habit } label: {
                                 InfoRow(title: habit.title,
                                         subtitle: [habit.goal, L.t("в этом месяце: \(month.filter { habit.isDone(on: $0) }.count) из \(month.count)",

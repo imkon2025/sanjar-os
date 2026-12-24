@@ -279,7 +279,7 @@ struct SnowBlanket: View {
                     if wiped.count > 110 { winter.clearBlanket() }
                 })
             VStack(spacing: Theme.Space.l) {
-                Image("Logo").resizable().scaledToFit().frame(width: 112, height: 112).accessibilityHidden(true)
+                Sticker(name: "Logo", height: 112)
                 Text(L.t("Ты давно не заходил. Зима уже успела укрыть TARTIB снегом.",
                          "Шумо дер боз надаромадед. Зимистон TARTIB-ро бо барф пӯшонд."))
                     .font(.title3.weight(.semibold))

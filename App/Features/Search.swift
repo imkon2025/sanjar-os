@@ -79,6 +79,7 @@ struct HitRows: View {
             NavigationLink(destination: ClientDetail(id: client.id)) { InfoRow(title: hit.title, subtitle: hit.kind) }
         default:
             Button { open = hit } label: { InfoRow(title: hit.title, subtitle: hit.kind) }
+                .buttonStyle(PressStyle())
         }
     }
 
