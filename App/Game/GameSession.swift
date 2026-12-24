@@ -5,6 +5,8 @@ import SwiftUI
 @MainActor
 final class GameSession: ObservableObject {
     let store: SaveStore
+    /// Grows with every finished mission; the character claps.
+    private(set) var cheers = 0
     /// The live state. Moving around changes it every frame, so it is not published.
     private(set) var state: GameState?
     /// What the screen shows; updated only when something visible changes.
@@ -43,7 +45,10 @@ final class GameSession: ObservableObject {
         guard let spot = nearby else { return }
         guard let outcome = state?.use(spot) else { return }
         Haptic.tap()
-        if case .missionDone = outcome { Haptic.success() }
+        if case .missionDone = outcome {
+            Haptic.success()
+            cheers += 1
+        }
         message = outcome.message
         nearby = state.flatMap { World.nearestSpot(to: $0.position, in: $0.area) }
         refresh()

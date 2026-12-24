@@ -110,7 +110,9 @@ struct HeroPreview: UIViewRepresentable {
         let figure = Figure(hero)
         figure.name = hero.rawValue
         if !UIAccessibility.isReduceMotionEnabled {
-            figure.runAction(.repeatForever(.sequence([.rotateTo(x: 0, y: 0.5, z: 0, duration: 2), .rotateTo(x: 0, y: -0.5, z: 0, duration: 2)])))
+            figure.runAction(.repeatForever(.customAction(duration: 60) { node, elapsed in
+                (node as? Figure)?.show("Idle", at: Float(elapsed))
+            }))
         }
         scene.rootNode.addChildNode(figure)
         let camera = SCNNode()

@@ -312,7 +312,6 @@ final class AppUITests: XCTestCase {
     }
 
     func testBusinessLifeStartsAndKeepsProgress() {
-        open("Профиль")
         tab("Я")
         tap(button("businessLife"))
         tap(button("newGame"))

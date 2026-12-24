@@ -1,0 +1,3 @@
+Character models by Quaternius (https://quaternius.com), packs "Animated Men" and "Animated Women".
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Obtained from the GLB mirror huggingface.co/datasets/codepawl/quaternius-glb.

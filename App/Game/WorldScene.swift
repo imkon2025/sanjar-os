@@ -13,6 +13,8 @@ final class WorldScene {
     private let marker = SCNNode()
     private let sun = SCNNode()
     private let ambient = SCNNode()
+    /// Each street building with all its parts, so it can be seen through.
+    private var buildings: [(block: Block, node: SCNNode)] = []
 
     init(state: GameState) {
         figure = Figure(state.hero)
@@ -58,6 +60,18 @@ final class WorldScene {
         light(minute: state.minute)
     }
 
+    /// A building between the camera and the character turns see-through.
+    func fadeBuildings(from camera: GameCore.Point, to hero: GameCore.Point) {
+        for (block, node) in buildings {
+            let hides = (0...12).contains { i in
+                let t = Double(i) / 12
+                let x = camera.x + (hero.x - camera.x) * t, z = camera.z + (hero.z - camera.z) * t
+                return abs(x - block.center.x) < block.width / 2 && abs(z - block.center.z) < block.depth / 2
+            }
+            node.opacity = hides ? 0.2 : 1
+        }
+    }
+
     private func light(minute: Int) {
         let hour = Double(minute) / 60
         // 0 at night, 1 in the middle of the day.
@@ -74,6 +88,7 @@ final class WorldScene {
     private func build(_ area: Area) {
         self.area = area
         ground.childNodes.forEach { $0.removeFromParentNode() }
+        buildings = []
         let half = World.halfSize(area)
         if area == .room {
             box(half * 2, 0.1, half * 2, 0xC9A27B, 0, -0.05, 0, chamfer: 0)
@@ -101,6 +116,7 @@ final class WorldScene {
                     ground.add(SCNCylinder(radius: 0.8, height: 0.52), 0x6FA8FF, at: SCNVector3(block.center.x, 0.27, block.center.z))
                     continue
                 }
+                let first = ground.childNodes.count
                 let color: UInt32 = switch block.name {
                 case "home": 0xE9B08A
                 case "bank": 0xB9C3D9
@@ -117,6 +133,10 @@ final class WorldScene {
                         box(1.0, 0.8, 0.06, 0xFFE9A8, block.center.x + x, y, front)
                     }
                 }
+                let house = SCNNode()
+                ground.childNodes.dropFirst(first).forEach { house.addChildNode($0) }
+                ground.addChildNode(house)
+                buildings.append((block, house))
             }
             for (x, z) in [(-12.0, 5.0), (-6.0, 6.0), (-12.0, 12.0), (-5.0, 12.0), (4.0, -3.0), (-4.0, -3.0), (4.0, 5.0)] {
                 ground.add(SCNCylinder(radius: 0.14, height: 0.8), 0x7A5236, at: SCNVector3(x, 0.4, z))

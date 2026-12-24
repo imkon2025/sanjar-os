@@ -12,6 +12,7 @@ final class WorldDriver: NSObject, ObservableObject {
     private var yaw = 0.0
     private var link: CADisplayLink?
     private var unsaved = 0.0
+    private var cheered = 0
 
     init(session: GameSession, state: GameState) {
         self.session = session
@@ -42,13 +43,14 @@ final class WorldDriver: NSObject, ObservableObject {
 
     private func frame(_ seconds: Double) {
         guard let state = session.state else { return }
-        let strength = min(1, hypot(stick.dx, stick.dy))
+        let sx = Double(stick.dx), sy = Double(stick.dy)
+        let strength = min(1, hypot(sx, sy))
         let sprint = running && state.canRun
         let speed = strength > 0.1 ? strength * (sprint ? 4.2 : 2.1) * (state.energy > 0 ? 1 : 0.5) : 0
         if speed > 0 && seconds > 0 {
             // The stick is relative to the camera: up is away from it.
-            let x = (cos(yaw) * stick.dx + sin(yaw) * stick.dy) / strength
-            let z = (-sin(yaw) * stick.dx + cos(yaw) * stick.dy) / strength
+            let x = (cos(yaw) * sx + sin(yaw) * sy) / strength
+            let z = (-sin(yaw) * sx + cos(yaw) * sy) / strength
             let next = World.move(from: state.position, dx: x * speed * seconds, dz: z * speed * seconds, in: state.area)
             world.figure.eulerAngles.y = Float(atan2(x, z))
             session.move(to: next, seconds: seconds, running: sprint)
@@ -61,12 +63,17 @@ final class WorldDriver: NSObject, ObservableObject {
         guard let now = session.state else { return }
         world.show(now)
         world.figure.position = SCNVector3(now.position.x, 0, now.position.z)
+        if session.cheers != cheered {
+            cheered = session.cheers
+            world.figure.cheer()
+        }
         world.figure.animate(seconds: seconds, speed: speed)
         let distance = now.area == .room ? 4.6 : 6.5
         let height = now.area == .room ? 3.4 : 3.6
         let goal = SCNVector3(now.position.x + sin(yaw) * distance, height, now.position.z + cos(yaw) * distance)
         world.camera.position = goal
         world.camera.look(at: SCNVector3(now.position.x, 0.9, now.position.z))
+        world.fadeBuildings(from: GameCore.Point(now.position.x + sin(yaw) * distance, now.position.z + cos(yaw) * distance), to: now.position)
     }
 }
 
