@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com">
+<title>TARTIB: паёмҳо</title>
+<style>
+:root{--bg:#F4F7FF;--card:#fff;--text:#17213A;--muted:#66718C;--line:rgba(23,33,58,.1);--accent:#315CEB}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);padding:24px 16px calc(32px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+h1{font-size:28px;font-weight:600;margin-bottom:16px}
+.banner{display:flex;gap:8px;align-items:center;min-height:112px;padding:16px 32px 16px 16px;border-radius:22px;color:#fff;overflow:hidden;position:relative}
+.words{flex:1;min-width:0;overflow-wrap:anywhere}
+.words b{display:block;font-weight:600;margin-bottom:8px}
+.words span{font-size:15px;opacity:.88;white-space:pre-wrap}
+.mark{width:104px;height:80px;display:grid;place-items:center;position:relative;font:900 52px/1 ui-rounded,-apple-system,sans-serif;transform:rotate(-8deg);text-shadow:1px 1px rgba(0,0,0,.25),2px 2px rgba(0,0,0,.25),3px 3px rgba(0,0,0,.25),4px 4px rgba(0,0,0,.25),5px 5px rgba(0,0,0,.25);white-space:nowrap}
+.mark::before,.mark::after{content:"";position:absolute;left:0;right:0;top:20px;height:40px;border:2px solid rgba(255,255,255,.35);border-radius:50%;transform:rotate(-10deg)}
+.mark::after{top:12px;height:56px;border-color:rgba(255,255,255,.18);transform:rotate(20deg)}
+.x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:13px}
+section{background:var(--card);border-radius:22px;padding:16px;margin-top:16px}
+h2{font-size:17px;font-weight:600;margin-bottom:4px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+textarea{min-height:88px;resize:vertical}
+.colors{display:flex;gap:12px}
+.colors button{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);outline:2px solid transparent}
+.colors button[aria-pressed=true]{outline-color:var(--text)}
+button{font:inherit;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;margin-top:16px}
+.quiet{width:100%;min-height:44px;border:0;background:none;color:#C23843;margin-top:8px}
+button:disabled{opacity:.4}
+#status{min-height:24px;margin-top:12px;text-align:center}
+details{margin-top:16px;color:var(--muted);font-size:15px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+ol{padding-left:20px;margin:8px 0}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<h1>Паём ба TARTIB</h1>
+<div class="banner" id="preview" aria-label="Намуна">
+  <div class="words"><b id="pTitle"></b><span id="pText"></span></div>
+  <div class="mark" id="pMark"></div>
+  <div class="x" aria-hidden="true">✕</div>
+</div>
+
+<section>
+  <label for="tgTitle">Сарлавҳа</label>
+  <input id="tgTitle" maxlength="80" placeholder="Натиҷаҳои сол тайёранд">
+  <label for="tgText">Матн</label>
+  <textarea id="tgText" maxlength="400" placeholder="Бубинед, соли шумо чӣ тавр гузашт"></textarea>
+  <label for="mark">Навиштаи калон, то 4 аломат</label>
+  <input id="mark" maxlength="4" placeholder="27">
+  <label>Ранг</label>
+  <div class="colors" id="colors"></div>
+  <details>
+    <summary>Матни русӣ (ихтиёрӣ)</summary>
+    <label for="ruTitle">Заголовок</label>
+    <input id="ruTitle" maxlength="80">
+    <label for="ruText">Текст</label>
+    <textarea id="ruText" maxlength="400"></textarea>
+  </details>
+  <button class="main" id="send">Фиристодан</button>
+  <button class="quiet" id="remove">Паёмро аз барнома гирифтан</button>
+  <p id="status" role="status"></p>
+</section>
+
+<section>
+  <h2>Калиди GitHub</h2>
+  <label for="token">Танҳо дар ҳамин телефон нигоҳ дошта мешавад</label>
+  <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+  <details>
+    <summary>Калидро аз куҷо гирам?</summary>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Саҳифаи калиди навро кушоед</a></li>
+      <li>Ном: TARTIB паёмҳо. Мӯҳлат: чӣ қадаре хоҳед</li>
+      <li>Repository access: Only select repositories → tartib-news</li>
+      <li>Permissions → Repository permissions → Contents → Read and write</li>
+      <li>Generate token, калидро нусха карда, дар ин ҷо гузоред</li>
+    </ol>
+    Калидро ба ҳеҷ кас нафиристед.
+  </details>
+  <button class="quiet" id="forget">Калидро аз ин телефон нест кардан</button>
+</section>
+
+<script>
+const API = "https://api.github.com/repos/imkon2025/tartib-news/contents/news.json";
+const COLORS = {green:["#2F7D5B","#14352A"],blue:["#315CEB","#172A72"],red:["#C23843","#5E1620"],gold:["#9A5B12","#4A2A06"],purple:["#6D46C9","#2D1B66"]};
+const NAMES = {green:"Сабз",blue:"Кабуд",red:"Сурх",gold:"Тиллоӣ",purple:"Бунафш"};
+const $ = id => document.getElementById(id);
+let color = "green";
+
+for (const [key, [a, b]] of Object.entries(COLORS)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.style.background = `linear-gradient(135deg,${a},${b})`;
+  button.setAttribute("aria-label", NAMES[key]);
+  button.dataset.color = key;
+  button.onclick = () => { color = key; draw(); };
+  $("colors").append(button);
+}
+
+function draw() {
+  const [a, b] = COLORS[color];
+  $("preview").style.background = `linear-gradient(135deg,${a},${b})`;
+  $("pTitle").textContent = $("tgTitle").value || "Натиҷаҳои сол тайёранд";
+  $("pText").textContent = $("tgText").value || "Бубинед, соли шумо чӣ тавр гузашт";
+  $("pMark").textContent = $("mark").value;
+  $("pMark").style.display = $("mark").value ? "" : "none";
+  for (const button of $("colors").children) button.setAttribute("aria-pressed", button.dataset.color === color);
+}
+
+function say(text, bad) {
+  $("status").textContent = text;
+  $("status").style.color = bad ? "#C23843" : "#1B7F5C";
+}
+
+async function call(options = {}) {
+  const token = $("token").value.trim();
+  const response = await fetch(API, {...options, cache: "no-store", headers: {
+    Authorization: "Bearer " + token, Accept: "application/vnd.github+json"}});
+  if (response.status === 401) throw new Error("Калид нодуруст аст ё мӯҳлаташ гузаштааст");
+  if (response.status === 403 || response.status === 404) throw new Error("Калид ба tartib-news иҷозати навиштан надорад");
+  if (!response.ok) throw new Error("GitHub ҷавоб надод: " + response.status);
+  return response.json();
+}
+
+const toBase64 = text => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+const fromBase64 = text => new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g, "")), c => c.charCodeAt(0)));
+
+async function publish(news, done) {
+  if (!$("token").value.trim()) return say("Аввал калиди GitHub-ро дар поён гузоред", true);
+  $("send").disabled = $("remove").disabled = true;
+  say("Фиристода мешавад…");
+  try {
+    const {sha} = await call();
+    await call({method: "PUT", body: JSON.stringify({message: "Паём", sha, content: toBase64(JSON.stringify(news, null, 2) + "\n")})});
+    localStorage.setItem("token", $("token").value.trim());
+    say(done);
+  } catch (error) {
+    say(error.message === "Load failed" ? "Интернет нест" : error.message, true);
+  }
+  $("send").disabled = $("remove").disabled = false;
+}
+
+$("send").onclick = () => {
+  const words = lang => ({title: $(lang + "Title").value.trim(), text: $(lang + "Text").value.trim()});
+  const tg = words("tg"), ru = words("ru");
+  if (!(tg.title || tg.text || ru.title || ru.text)) return say("Сарлавҳа ё матн нависед", true);
+  publish({id: String(Date.now()), color, mark: $("mark").value.trim(), tg, ru},
+          "Фиристода шуд. Дар барнома тақрибан пас аз 5 дақиқа мебарояд");
+};
+$("remove").onclick = () => {
+  if (confirm("Паём аз барнома гирифта шавад?")) publish({}, "Паём гирифта шуд");
+};
+$("forget").onclick = () => { localStorage.removeItem("token"); $("token").value = ""; say("Калид нест карда шуд"); };
+for (const id of ["tgTitle", "tgText", "mark"]) $(id).oninput = draw;
+
+$("token").value = localStorage.getItem("token") || "";
+draw();
+// Start from what is showing now, so it can be corrected.
+if ($("token").value) call().then(file => {
+  const news = JSON.parse(fromBase64(file.content));
+  if (!news.id) return;
+  for (const lang of ["tg", "ru"]) {
+    $(lang + "Title").value = news[lang]?.title || "";
+    $(lang + "Text").value = news[lang]?.text || "";
+  }
+  $("mark").value = news.mark || "";
+  color = COLORS[news.color] ? news.color : "green";
+  draw();
+}).catch(() => {});
+</script>
+</body>
+</html>
