@@ -10,10 +10,18 @@ struct TartibApp: App {
     @State private var entered = false
     /// Ask for Face ID once per return to the app, so that cancelling does not loop.
     @State private var promptPending = true
+    /// The opening animation plays once per cold start. UI tests go straight to the app.
+    @State private var intro = !ProcessInfo.processInfo.arguments.contains("-uitest")
 
     var body: some Scene {
         WindowGroup {
             content
+                .overlay {
+                    if intro {
+                        IntroView { withAnimation(.easeInOut(duration: 0.45)) { intro = false } }
+                            .transition(.opacity.combined(with: .scale(scale: 1.06)))
+                    }
+                }
                 .environmentObject(model)
                 .preferredColorScheme(.light)
                 .tint(Theme.Palette.accent)
