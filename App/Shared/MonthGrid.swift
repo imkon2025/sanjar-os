@@ -26,12 +26,12 @@ struct MonthGrid: View {
         VStack(spacing: Theme.Space.s) {
             HStack {
                 Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 32) }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(LinkStyle())
                 Spacer()
                 Text(month.formatted(.dateTime.month(.wide).year().locale(L.locale))).font(.headline)
                 Spacer()
                 Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 32) }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(LinkStyle())
             }
             HStack(spacing: 0) {
                 ForEach(weekdays, id: \.self) { Text($0).font(.caption).foregroundStyle(Theme.Palette.textSecondary).frame(maxWidth: .infinity) }

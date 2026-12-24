@@ -131,7 +131,7 @@ struct ContentStudioView: View {
             if item.status != .published {
                 Button { advance(item) } label: { Image(systemName: "arrow.right.circle.fill").font(.title2) }
                     .accessibilityLabel(L.t("Дальше", "Қадами оянда"))
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(LinkStyle())
             }
         }
         .tartibCard(padding: Theme.Space.m)

@@ -23,13 +23,14 @@ struct PressStyle: ButtonStyle {
 /// The same spring for buttons that are just coloured text.
 struct LinkStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(Theme.Palette.accentText)
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.93 : 1)
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .opacity(!isEnabled ? 0.35 : configuration.isPressed ? 0.7 : 1)
             .animation(Motion.bounce, value: configuration.isPressed)
     }
 }

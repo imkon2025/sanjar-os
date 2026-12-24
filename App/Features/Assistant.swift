@@ -156,7 +156,7 @@ struct AssistantView: View {
                     .disabled(!filled(input) || thinking)
                     .accessibilityLabel(L.t("Отправить", "Фиристодан"))
                     .accessibilityIdentifier("send")
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(LinkStyle())
             }
             .padding(Theme.Space.m)
             .background(.ultraThinMaterial)

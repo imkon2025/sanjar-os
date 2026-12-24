@@ -194,13 +194,13 @@ struct FinanceView: View {
         } else {
             HStack {
                 Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 32) }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(LinkStyle())
                 Spacer()
                 Text(month.formatted((period == .year ? Date.FormatStyle().year() : Date.FormatStyle().month(.wide).year()).locale(L.locale)))
                     .font(.headline)
                 Spacer()
                 Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 32) }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(LinkStyle())
             }
         }
     }

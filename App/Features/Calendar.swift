@@ -117,12 +117,12 @@ struct CalendarView: View {
         return VStack(spacing: Theme.Space.s) {
             HStack {
                 Button { move(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 32) }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(LinkStyle())
                 Spacer()
                 Text(selected.formatted(.dateTime.month(.wide).year().locale(L.locale))).font(.headline)
                 Spacer()
                 Button { move(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 32) }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(LinkStyle())
             }
             HStack(spacing: 0) {
                 ForEach(0..<7, id: \.self) { offset in
