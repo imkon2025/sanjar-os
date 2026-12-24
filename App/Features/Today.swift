@@ -8,7 +8,7 @@ struct TodayView: View {
     @State private var money: Money?
     @State private var idea: Idea?
     @State private var focusing = false
-    @State private var news = ""
+    @State private var news: News?
     @AppStorage("lastBackup") private var lastBackup = 0.0
     @AppStorage("closedNews") private var closedNews = ""
     @AppStorage("language") private var language = "tg"
@@ -47,12 +47,8 @@ struct TodayView: View {
                 .buttonStyle(PressStyle())
             }
 
-            if !news.isEmpty && news != closedNews {
-                VStack(alignment: .leading, spacing: Theme.Space.s) {
-                    TartibHeader(title: L.t("Новости", "Навигарӣ"), action: L.t("Закрыть", "Пӯшидан")) { closedNews = news }
-                    Text(news)
-                }
-                .tartibCard()
+            if let news, news.id != closedNews {
+                NewsBanner(news: news) { withAnimation { closedNews = news.id } }
             }
 
             actions
