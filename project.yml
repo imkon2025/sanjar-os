@@ -6,6 +6,8 @@ options:
 packages:
   TartibData:
     path: Packages/TartibData
+  GameCore:
+    path: Packages/GameCore
 targets:
   TartibOS:
     type: application
@@ -13,6 +15,7 @@ targets:
     sources: [App]
     dependencies:
       - package: TartibData
+      - package: GameCore
     info:
       path: Generated/Info.plist
       properties:

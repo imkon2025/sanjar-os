@@ -238,9 +238,13 @@ final class AppModel: ObservableObject {
             empty.profiles = []
             try store.replaceAll(with: empty)
             try? FileManager.default.removeItem(at: snapshotDirectory)
+            try? FileManager.default.removeItem(at: gameDirectory)
             for file in all.attachments { vault?.delete(file.id) }
         }
     }
+
+    /// The game keeps its saves apart from the database.
+    var gameDirectory: URL { root.appendingPathComponent("Game") }
 
     var storageSize: Int {
         let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.fileSizeKey])

@@ -25,6 +25,8 @@ struct MeView: View {
             .buttonStyle(PressStyle())
             .accessibilityIdentifier("profile")
 
+            GameCard()
+
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Space.m), count: 2), spacing: Theme.Space.m) {
                 module(L.t("Клиенты", "Муштариён"), "person.2.fill", model.data.clients.count) { ClientsView() }
                 module(L.t("Контент", "Контент"), "film.fill", model.data.contents.count) { ContentStudioView() }

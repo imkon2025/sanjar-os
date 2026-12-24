@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Data layer tests
         run: swift test --package-path Packages/TartibData
+      - name: Game rules tests
+        run: swift test --package-path Packages/GameCore
       - name: Generate Xcode project
         run: |
           command -v xcodegen || brew install xcodegen

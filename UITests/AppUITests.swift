@@ -311,6 +311,32 @@ final class AppUITests: XCTestCase {
         shot("after-snow")
     }
 
+    func testBusinessLifeStartsAndKeepsProgress() {
+        open("Профиль")
+        tab("Я")
+        tap(button("businessLife"))
+        tap(button("newGame"))
+        tap(button("hero-madina"))
+        shot("game-heroes")
+        tap(button("confirmHero"))
+        XCTAssertTrue(app.staticTexts["gameMoney"].waitForExistence(timeout: 10))
+        see("$500")
+        shot("game-room")
+        tap(button("leaveWorld"))
+        see("Мадина")
+        shot("game-menu")
+        tap(button("gameMissions"))
+        see("Новый этап")
+        shot("game-missions")
+
+        app.terminate()
+        app.launchArguments.append("-keep")
+        app.launch()
+        tab("Я")
+        tap(button("businessLife"))
+        XCTAssertTrue(app.buttons["continueGame"].waitForExistence(timeout: 5))
+    }
+
     /// Screens with data, for looking at the design.
     func testFilledScreens() {
         tap(button("addTask"))

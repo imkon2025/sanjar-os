@@ -57,6 +57,8 @@ struct TodayView: View {
 
             actions
 
+            GameCard()
+
             VStack(alignment: .leading, spacing: Theme.Space.m) {
                 TartibHeader(title: L.t("План на сегодня", "Нақшаи имрӯз"))
                 if overdue > 0 {
